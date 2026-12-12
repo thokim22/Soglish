@@ -174,6 +174,10 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-
 .wd{flex:1;display:grid;place-items:center;border-radius:14px;background:var(--bg);padding:6px 0;font-family:Jua,sans-serif;font-size:22px}
 .wd small{font-family:"Noto Sans KR",sans-serif;font-size:13px;color:var(--mut)}
 .wd.ok{background:var(--okbg);color:var(--ok)}.wd.late{background:var(--sun);color:var(--sunink)}
+.send{margin-top:16px;border-radius:22px;background:var(--sun);color:var(--sunink);border:3px solid var(--coral);padding:16px 18px}
+.send b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:24px;line-height:1.25}
+.send p{margin:6px 0 0;font-size:15px}
+.send.done{border-color:var(--ok);background:var(--okbg);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -440,7 +444,7 @@ function hero(bubble,nav){return `<div class="hero"><div class="wrap">
 <div class="who"><img class="me" src="sodam.jpg" alt="소담이"><div><h1>소글리쉬</h1><p class="sub">소담이의 평일 영어</p><div class="streak">연속 <b>${streak()}</b>일째</div></div></div>
 <div class="bubble">${bubble}</div>${nav||""}</div></div>`}
 const MENU=`<div class="menu"><button class="btn" data-nav="toc">목차</button><button class="btn" data-nav="weak">부족한 것</button><button class="btn" data-nav="week">이번 주 성적</button></div>`;
-const FOOT=()=>`<p class="foot">${okURL(RURL())?"공부한 기록은 이 폰에 저장되고, 토요일에 아빠에게 성적표가 가요.":"공부한 기록은 이 폰에 저장돼요."}</p>`;
+const FOOT=()=>`<p class="foot">공부한 기록은 이 폰에 저장돼요. 토요일에는 아빠한테 성적표를 보내요.</p>`;
 function bindCommon(){
   app.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{view=b.dataset.nav;render();window.scrollTo(0,0)});
   const $=id=>document.getElementById(id);
@@ -462,7 +466,7 @@ function home(){
 <p class="mtxt">${all?`경단 ${ids.length}개를 다 모았어요!`:`한 단계를 마칠 때마다 경단이 하나씩 생겨요 (${n} / ${ids.length})`}</p>`;
   app.innerHTML=hero(all?"Great job, Sodam!":n?"Keep going!":"Hi, Sodam! Let's study!",nav)+`<div class="wrap">
 ${!isToday?`<div class="note"><b>지난 수업이에요</b><p>${all?"다시 해 보고 싶은 단계를 눌러 또 할 수 있어요.":"지금 하면 '늦게 완료'로 기록돼요."}</p><div class="row"><button class="btn" id="tod">${t!=null&&t>=0?"오늘 수업으로":"처음 화면으로"}</button></div></div>`:""}
-${all?`<div class="party">${STAR}<div><h2>참 잘했어요!</h2><p>${isToday?"다음 수업에는 새 단어와 새 이야기가 기다려요.":"이 수업을 다 마쳤어요."} 다시 해 보고 싶은 단계는 눌러서 또 할 수 있어요.</p></div></div>`:""}
+${all?`<div class="party">${STAR}<div><h2>참 잘했어요!</h2><p>${isToday?"다음 수업에는 새 단어와 새 이야기가 기다려요.":"이 수업을 다 마쳤어요."} 다시 해 보고 싶은 단계는 눌러서 또 할 수 있어요.</p></div></div>${isToday&&d.getDay()===5?sendBox(i):""}`:""}
 <div class="steps">${ids.map((id,j)=>`<button class="step${r[id]?" done":""}" data-go="${id}"><span class="ic ${CLS[id]}">${IC[id]}</span><span><b>${j+1}. ${STEPS[id][0]}</b><small>${STEPS[id][1]}</small></span><span class="ck">${r[id]?CK_YES:CK_NO}</span></button>`).join("")}</div>
 ${MENU}${notes()}${settings()}${FOOT()}</div>`;
   const $=id=>document.getElementById(id);
@@ -470,20 +474,36 @@ ${MENU}${notes()}${settings()}${FOOT()}</div>`;
   $("prev").onclick=()=>to(i-1);
   $("next").onclick=()=>to(i+1);
   if($("tod"))$("tod").onclick=()=>{sel=null;render();window.scrollTo(0,0)};
+  bindSend();
   app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
   bindCommon();
 }
 function rest(){
   const Lx=lastIdx(),ni=Math.max(0,Lx+1),nd=dateOf(ni),before=Lx<0;
   const hasRv=Object.keys(st.weak).some(k=>st.weak[k].t!=="read")||Lx>=0;
-  app.innerHTML=hero(before?"Hi, Sodam! See you on Monday!":"Have a nice weekend!","")+`<div class="wrap">
+  const sent=!before&&st.sent&&st.sent[keyOf(dateOf(Lx-(Lx%5)))];
+  app.innerHTML=hero(before?"Hi, Sodam! See you on Monday!":sent?"Have a nice weekend!":"Send your report to Dad!","")+`<div class="wrap">
+${before?"":sendBox(Lx)}
 <div class="box"><h2>${before?"월요일에 시작해요":"오늘은 쉬는 날이에요"}</h2><p>소글리쉬는 월요일부터 금요일까지 하루에 한 수업씩 해요.</p>
 <p>${before?"첫 수업":"다음 수업"}: ${nd.getMonth()+1}월 ${nd.getDate()}일 (${WK[nd.getDay()]}) · ${weekOf(ni)}주차 Day ${lno(ni)} · ${esc(les(ni).t)}</p>
 ${hasRv?`<div class="row"><button class="btn pri" id="prac">심심하면 복습하기</button></div>`:""}</div>
 ${Lx>=0?weekMini(Lx):""}
 ${MENU}${notes()}${settings()}${FOOT()}</div>`;
   if(document.getElementById("prac"))document.getElementById("prac").onclick=()=>go("v",{practice:1});
-  bindCommon();
+  bindSend();bindCommon();
+}
+function sendBox(Lx){
+  const mk=keyOf(dateOf(Lx-(Lx%5))),sent=st.sent&&st.sent[mk],w=weekInfo(),att=w?w.days.filter(x=>x.s[0]==="ok"||x.s[0]==="late").length:0;
+  return `<div class="send${sent?" done":""}"><b>${sent?"아빠한테 성적표를 보냈어요":"토요일에는 아빠한테 성적표 보내기!"}</b>
+<p>${sent?`${sent.slice(5).replace("-","/")}에 보냈어요. 이번 주 ${att}일 공부했어요. 정말 수고했어요.`:`이번 주에 ${att}일 공부했어요. 출석과 점수, 틀린 것을 카카오톡으로 아빠에게 보내요.`}</p>
+<div class="row"><button class="btn ${sent?"":"pri"}" id="sendw">${sent?"다시 보내기":"아빠한테 성적표 보내기"}</button></div></div>`;
+}
+function bindSend(){const b=document.getElementById("sendw");if(b)b.onclick=()=>shareWeek()}
+async function shareWeek(){
+  const w=weekInfo();if(!w)return;const t=weekText(w),mk=keyOf(w.days[0].d);
+  const done=()=>{st.sent=Object.assign({},st.sent,{[mk]:keyOf(today())});save();render()};
+  try{if(navigator.share){await navigator.share({text:t});done();return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("복사했어요. 카카오톡에서 아빠 채팅방에 붙여 넣어 보내요");done()}catch(e){toast("보내기를 할 수 없어요")}
 }
 function weekMini(Lx){
   const mon=Lx-(((Lx%5)+5)%5);
@@ -513,7 +533,7 @@ function toc(){
 <li>한 수업은 복습하기, 단어 카드, 듣고 따라하기, 읽기, 문장 만들기 순서예요.</li>
 <li>4주(20일)에 한 바퀴를 돌고, 다 끝나면 처음부터 다시 해요.</li>
 <li>틀린 것은 모아 두었다가 복습하기에서 다시 나와요.</li>
-<li>토요일에는 한 주 출석과 점수를 아빠에게 보내요.</li></ul>
+<li>토요일에는 한 주 출석과 점수를 카카오톡으로 아빠에게 보내요.</li></ul>
 <p>지금은 ${roundOf(cur)}바퀴째예요.</p></div>
 ${[0,1,2,3].map(w=>{const a=base+w*5,b=a+4;return `<div class="wk"><h3>${w+1}주차<small>${md(dateOf(a))} ~ ${md(dateOf(b))}</small></h3>
 ${[0,1,2,3,4].map(j=>{const i=a+j,d=dateOf(i),s=status(i),fut=i>Lx,sc=avgOf(i);
@@ -566,6 +586,7 @@ function weekText(w){
   return [`[소글리쉬] 소담이 이번 주 (${md(d0)}~${md(d4)})`,`출석 ${att}일${lt?`, 늦게 완료 ${lt}일`:""} / 5일`,
   ...w.days.map(x=>`${WK[x.d.getDay()]} Day ${lno(x.i)} ${les(x.i).t}: ${x.fut?"아직":x.s[1]}${x.avg!=null?` (${x.avg}점)`:""}`),
   "단계별: "+ORDER.filter(id=>w.step[id]!=null).map(id=>`${AREA[id]} ${w.step[id]}점`).join(", "),
+  (()=>{const h=ORDER.filter(id=>w.step[id]!=null).sort((a,b)=>w.step[a]-w.step[b])[0];return h&&w.step[h]<90?`가장 약한 곳: ${AREA[h]} (${w.step[h]}점)`:"모든 단계를 잘했어요"})(),
   w.wrong.length?"틀린 것: "+w.wrong.map(x=>x[0]).join(", "):"틀린 것: 없음"].join("\n");
 }
 function weekView(){
@@ -575,11 +596,9 @@ function weekView(){
 <div class="box">${w.days.map(x=>`<div class="lrow st"><span class="dd">${WK[x.d.getDay()]} ${md(x.d)}</span><span><b>Day ${lno(x.i)} · ${esc(les(x.i).t)}</b>${x.avg!=null?`<small>평균 ${x.avg}점</small>`:""}</span><span class="tag ${x.s[0]}">${x.fut?"아직":x.s[1]}</span></div>`).join("")}</div>
 <div class="box"><b>단계별 점수</b>${ORDER.map(id=>`<div class="bar"><span>${AREA[id]}</span><span class="meter"><i style="width:${w.step[id]||0}%"></i></span><span>${w.step[id]==null?"-":w.step[id]+"점"}</span></div>`).join("")}</div>
 ${w.wrong.length?`<div class="box"><b>이번 주에 틀린 것</b><div class="chips">${w.wrong.map(([x,c])=>`<span class="chip">${esc(x)}${c>1?` <small>${c}번</small>`:""}</span>`).join("")}</div></div>`:""}
-<div class="row"><button class="btn pri" id="share">아빠한테 보내기</button></div>
-<p class="foot">${okURL(RURL())?"토요일 아침에는 아빠 메일로 자동으로 가요.":"카카오톡으로 보낼 수 있어요."}</p></div>`;
-  document.getElementById("share").onclick=async()=>{const t=weekText(w);
-    try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
-    try{await navigator.clipboard.writeText(t);toast("복사했어요. 카카오톡에 붙여 넣어 보내요")}catch(e){toast("보내기를 할 수 없어요")}};
+<div class="row"><button class="btn pri" id="sendw">아빠한테 카톡으로 보내기</button></div>
+<p class="foot">토요일에 이 성적표를 아빠한테 보내요.</p></div>`;
+  bindSend();
   hookBack();
 }
 
