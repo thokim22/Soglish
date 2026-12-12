@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소글리쉬</title>
+<meta name="description" content="소담이의 매일 영어 놀이">
+<meta name="theme-color" content="#ffd9e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="소글리쉬">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fa;--ink:#2a1f2b;--mut:#6b5a6e;--sun:#ffd9e5;--sunink:#2a1f2b;--card:#fff;--line:#f1dbe3;--blue:#7b54c4;--coral:#ff4f86;--teal:#7b54c4;--orange:#ff6f98;--ok:#13965a;--okbg:#e0f6ea;--no:#d63a3f;--nobg:#ffe6e7;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#19171b;--ink:#fbf2f6;--mut:#c7b5c4;--sun:#2b2730;--sunink:#ffb3cb;--card:#232027;--line:#3d3742;--blue:#c4a8f0;--coral:#ff7aa5;--teal:#ffb3cb;--orange:#ff7aa5;--ok:#55d892;--okbg:#173a2a;--no:#ff8a8d;--nobg:#47202a;color-scheme:dark}}
+:root[data-theme=dark] h1{color:#ff8fb3}
+:root[data-theme=dark]{--bg:#19171b;--ink:#fbf2f6;--mut:#c7b5c4;--sun:#2b2730;--sunink:#ffb3cb;--card:#232027;--line:#3d3742;--blue:#c4a8f0;--coral:#ff7aa5;--teal:#ffb3cb;--orange:#ff7aa5;--ok:#55d892;--okbg:#173a2a;--no:#ff8a8d;--nobg:#47202a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans KR",system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.en,.en-l,.ko,.hd b,.num{font-family:Jua,"Noto Sans KR",system-ui,sans-serif;font-weight:400}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 40px}
+.hero{background:var(--sun);color:var(--sunink);padding:20px 0 26px}
+.hero .wrap{padding-bottom:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:clamp(36px,10vw,52px);color:#e8336f;line-height:1.05;margin:0}
+.streak{background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 14px;font-size:15px;white-space:nowrap}
+.streak b{font-family:Jua,sans-serif;font-size:20px;color:var(--coral);font-weight:400}
+.daynav{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:8px;margin:16px 0 4px;text-align:center}
+.daynav .date{font-size:15px}
+.daynav .theme{font-family:Jua,sans-serif;font-size:24px;line-height:1.2}
+.round{width:52px;height:52px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.round:disabled{opacity:.35;cursor:default}
+.who{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.me{width:clamp(104px,30vw,136px);height:clamp(104px,30vw,136px);border-radius:50%;object-fit:cover;border:5px solid #ff6f98;background:#fff}
+.who .streak{display:inline-block;margin-top:8px}
+.bubble{display:inline-block;margin:14px 0 0;background:var(--card);color:var(--ink);border-radius:18px;padding:8px 16px;font-family:Jua,sans-serif;font-size:20px;position:relative}
+.bubble::before{content:"";position:absolute;left:44px;top:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--card)}
+.sub{margin:2px 0 0;font-size:15px}
+.glasses{width:64px;height:28px;display:block;margin-bottom:4px}
+.plate{display:block;width:100%;max-width:400px;margin:6px auto 0;height:auto}
+.meter{height:16px;border-radius:999px;background:var(--bg);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--coral);border-radius:999px;transition:width .4s}
+.mtxt{margin:8px 0 0;font-size:15px}
+.steps{display:grid;gap:12px;margin-top:20px}
+button{font:inherit;color:inherit}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 36px;align-items:center;gap:14px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;cursor:pointer;min-height:84px}
+.step:active{transform:scale(.98)}
+.ic{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;color:#fff}
+.ic svg{width:30px;height:30px}
+.c0{background:#ffb3c8}.c1{background:#f8e27a}.c2{background:#cdb8ec}.c3{background:#fbf8f3;box-shadow:inset 0 0 0 2px #e6dccf}
+.ic{border-radius:50%;color:#2a1f2b}
+.step b{display:block;font-size:19px}
+.step small{color:var(--mut);font-size:14px}
+.ck svg{width:34px;height:34px;display:block}
+.ck .o{color:var(--line)}.ck .y{color:var(--ok)}
+.step.done{border-color:var(--ok);background:var(--okbg)}
+.party{margin-top:18px;border-radius:22px;background:var(--okbg);color:var(--ink);padding:18px;display:grid;grid-template-columns:72px minmax(0,1fr);gap:14px;align-items:center}
+.party svg{width:72px;height:72px}
+.party h2{margin:0;font-size:26px;line-height:1.15}
+.party p{margin:4px 0 0;color:var(--mut);font-size:15px}
+.hd{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;padding:14px 0}
+.hd b{font-size:22px;text-align:center}
+.hd span{color:var(--mut);font-size:15px;min-width:48px;text-align:right}
+.back{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn{min-height:56px;border-radius:18px;border:2px solid var(--line);background:var(--card);padding:0 16px;font-size:17px;font-weight:500;cursor:pointer;width:100%}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+:root[data-theme=dark] .btn.pri{color:#19171b}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}
+.card{perspective:1000px;height:min(62vw,280px);min-height:220px;cursor:pointer;margin-top:4px}
+.in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.card.f .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:3px solid var(--line)}
+.front{background:var(--card)}
+.back-f{background:var(--sun);color:var(--sunink);transform:rotateY(180deg)}
+.en{font-size:clamp(42px,13vw,64px);line-height:1.05;color:var(--blue)}
+.ko{font-size:clamp(34px,10vw,48px);line-height:1.1}
+.face small{color:var(--mut);font-size:14px}
+.ex{margin:6px 0 0;font-size:18px}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:24px 20px;text-align:center}
+.en-l{font-size:clamp(28px,8vw,38px);line-height:1.2;margin:0;color:var(--blue)}
+.ko-s{margin:10px 0 0;color:var(--mut)}
+.hint{color:var(--mut);font-size:15px;text-align:center;margin:16px 0 6px}
+.dots{display:flex;justify-content:center;gap:12px;margin:6px 0 4px}
+.dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--coral)}
+.dots i.on{background:var(--coral)}
+.story{background:var(--card);border:3px solid var(--line);border-radius:26px;padding:18px 18px 14px}
+.story h2{margin:0 0 8px;font-size:26px;color:var(--teal)}
+.story p{margin:0;font-size:19px;line-height:1.75}
+.sn{cursor:pointer;border-radius:6px;padding:1px 2px}
+.sn.on{background:var(--sun);color:var(--sunink)}
+.tip{color:var(--mut);font-size:14px;margin:10px 0 0}
+.q{margin-top:18px}
+.q h3{font-size:18px;margin:0 0 8px;font-weight:700}
+.opts{display:grid;gap:8px}
+.opt{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left;padding:10px 16px;font-size:18px;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.no{border-color:var(--no);background:var(--nobg)}
+.msg{min-height:26px;font-size:15px;margin:6px 0 0}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.slot{min-height:120px;border:3px dashed var(--line);border-radius:22px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-top:14px;background:var(--card)}
+.slot.ok{border-style:solid;border-color:var(--ok);background:var(--okbg)}
+.slot.no{border-style:solid;border-color:var(--no)}
+.slot .ph{color:var(--mut);font-size:15px;margin:auto}
+.pool{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px;min-height:56px}
+.tile{min-height:52px;min-width:52px;padding:0 16px;border-radius:14px;border:0;background:var(--orange);color:#fff;font-family:Jua,sans-serif;font-size:22px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+:root[data-theme=dark] .tile{color:#19171b}
+.slot .tile{background:var(--blue)}
+.prompt{background:var(--sun);color:var(--sunink);border-radius:22px;padding:16px 18px;text-align:center}
+.prompt small{display:block;font-size:14px;opacity:.8}
+.prompt b{font-family:Jua,sans-serif;font-weight:400;font-size:clamp(24px,7vw,30px);line-height:1.25}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.toast.on{opacity:1}
+.foot{color:var(--mut);font-size:13px;text-align:center;margin-top:28px}
+.hero{padding-top:max(20px,env(safe-area-inset-top,0px))}
+.note{margin-top:18px;border-radius:20px;background:var(--card);border:2px solid var(--coral);padding:14px 16px}
+.note b{display:block;font-size:17px}
+.note p{margin:4px 0 0;font-size:15px;color:var(--mut)}
+.note .row{margin-top:10px}
+.set{margin-top:22px;border-radius:20px;background:var(--card);border:2px solid var(--line);padding:4px 16px}
+.set summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.set label{display:block;font-size:15px;color:var(--mut);margin-bottom:6px}
+.set select{width:100%;min-height:48px;font:inherit;font-size:16px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.set p{font-size:14px;color:var(--mut)}
+.btn.mic{background:var(--coral);border-color:var(--coral);color:#fff;min-height:64px;font-size:19px}
+:root[data-theme=dark] .btn.mic{color:#19171b}
+.btn.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.btn.ghost{background:transparent;font-size:15px;min-height:48px}
+.said{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px 16px;text-align:center}
+.said .wl{font-family:Jua,sans-serif;font-size:24px;line-height:1.4}
+.w-ok{color:var(--ok)}.w-no{color:var(--no);text-decoration:underline wavy;text-underline-offset:4px}
+.said p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn.mic{color:#19171b}:root:not([data-theme=light]) h1{color:#ff8fb3}:root:not([data-theme=light]) .btn.pri,:root:not([data-theme=light]) .tile{color:#19171b}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="hero"><div class="wrap"><h1>소글리쉬</h1><p>불러오는 중…</p></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const D=[
+{t:"나를 소개해요",
+w:["name|이름|My name is Jiho.","friend|친구|She is my friend.","happy|행복한|I am happy today.","like|좋아하다|I like music.","play|놀다|We play together.","nice|좋은, 반가운|Nice to meet you."],
+s:["Hello, my name is Jiho.|안녕, 내 이름은 지호야.","Nice to meet you.|만나서 반가워.","I like dogs and pizza.|나는 개랑 피자를 좋아해."],
+r:{h:"New Friend",p:"Hi! I am Mina.|I am ten years old.|I live in Seoul.|I like dogs and pizza.|My best friend is Jiho.|We play soccer after school.|I am happy with my friends.",
+q:[["미나는 몇 살이에요?","nine|ten|eleven",1],["미나가 좋아하는 음식은?","pizza|rice|bread",0],["미나와 지호는 방과 후에 무엇을 해요?","play soccer|play the piano|play games",0]]},
+m:["I like dogs.|나는 개를 좋아해.","My name is Mina.|내 이름은 미나야.","We play together.|우리는 함께 놀아."]},
+{t:"우리 가족",
+w:["mom|엄마|My mom is kind.","dad|아빠|My dad cooks dinner.","sister|언니, 누나, 여동생|My sister reads books.","brother|형, 오빠, 남동생|My brother is tall.","family|가족|I love my family.","together|함께|We eat together."],
+s:["This is my family.|이건 우리 가족이야.","My brother is tall.|우리 형은 키가 커.","I love my mom and dad.|나는 엄마 아빠를 사랑해."],
+r:{h:"My Family",p:"There are four people in my family.|My dad is a cook.|My mom is a teacher.|My brother is twelve.|He likes basketball.|On Sunday, we eat lunch together.|I love my family.",
+q:[["가족은 모두 몇 명이에요?","three|four|five",1],["아빠는 무슨 일을 해요?","cook|teacher|doctor",0],["일요일에 가족은 무엇을 해요?","eat lunch together|go to school|watch a movie",0]]},
+m:["I love my family.|나는 우리 가족을 사랑해.","My dad is a cook.|우리 아빠는 요리사야.","We eat lunch together.|우리는 함께 점심을 먹어."]},
+{t:"학교에서",
+w:["school|학교|I go to school.","teacher|선생님|My teacher is kind.","book|책|Open your book.","desk|책상|The pen is on the desk.","class|수업, 반|English class is fun.","learn|배우다|I learn English."],
+s:["Good morning, teacher.|선생님, 안녕하세요.","Open your book, please.|책을 펴 주세요.","English class is fun.|영어 수업은 재미있어."],
+r:{h:"At School",p:"I go to school at eight thirty.|My classroom is on the third floor.|My teacher is Ms. Kim.|She is very kind.|Today we have math, English, and art.|Art is my favorite class.|I draw a big tree.",
+q:[["몇 시에 학교에 가요?","eight|eight thirty|nine",1],["가장 좋아하는 수업은?","math|English|art",2],["미술 시간에 무엇을 그려요?","a big tree|a dog|a house",0]]},
+m:["I go to school.|나는 학교에 가.","My teacher is kind.|우리 선생님은 친절해.","I learn English.|나는 영어를 배워."]},
+{t:"맛있는 음식",
+w:["apple|사과|I eat an apple.","milk|우유|I drink milk.","bread|빵|This bread is soft.","hungry|배고픈|I am hungry.","delicious|맛있는|It is delicious.","breakfast|아침밥|I eat breakfast at seven."],
+s:["I am hungry.|배고파.","Can I have some milk?|우유 좀 마셔도 돼요?","This is delicious!|이거 맛있다!"],
+r:{h:"Breakfast Time",p:"It is seven o'clock.|Jiho is hungry.|His mom makes breakfast.|There is bread, milk, and an apple.|Jiho eats the bread first.|Then he drinks the milk.|\"It is delicious!\" he says.",
+q:[["지금 몇 시예요?","six|seven|eight",1],["아침밥을 만드는 사람은?","dad|mom|Jiho",1],["지호가 제일 먼저 먹은 것은?","apple|milk|bread",2]]},
+m:["I eat an apple.|나는 사과를 먹어.","I am hungry.|나는 배고파.","I drink milk every day.|나는 매일 우유를 마셔."]},
+{t:"동물 친구들",
+w:["dog|개|The dog is running.","cat|고양이|The cat is sleeping.","bird|새|A bird can fly.","rabbit|토끼|The rabbit has long ears.","zoo|동물원|We go to the zoo.","cute|귀여운|The puppy is cute."],
+s:["I have a cat.|나는 고양이를 키워.","The rabbit is cute.|그 토끼는 귀여워.","Birds can fly.|새는 날 수 있어."],
+r:{h:"At the Zoo",p:"Today Mina goes to the zoo with her dad.|She sees a big elephant.|It has a long nose.|Next, she sees monkeys.|They eat bananas.|Mina likes the small rabbits best.|They are so cute!",
+q:[["미나는 누구와 동물원에 가요?","mom|dad|a friend",1],["원숭이는 무엇을 먹어요?","apples|bananas|carrots",1],["미나가 가장 좋아하는 동물은?","elephants|monkeys|rabbits",2]]},
+m:["I have a cat.|나는 고양이를 키워.","Birds can fly.|새는 날 수 있어.","The rabbit is cute.|그 토끼는 귀여워."]},
+{t:"오늘의 날씨",
+w:["sunny|맑은|It is sunny today.","rain|비|I like the rain.","cold|추운|It is cold in winter.","hot|더운|It is hot in summer.","snow|눈(하늘에서 내리는)|We play in the snow.","umbrella|우산|Take your umbrella."],
+s:["How is the weather?|날씨 어때?","It is cold today.|오늘은 추워.","Take your umbrella.|우산 챙겨."],
+r:{h:"Snow Day",p:"It is December.|It is very cold.|Jiho looks out the window.|It is snowing!|He puts on his coat and gloves.|He goes outside with his sister.|They make a big snowman.|It has a red hat.",
+q:[["지금은 몇 월이에요?","October|November|December",2],["지호는 누구와 밖에 나가요?","his sister|his brother|his dad",0],["눈사람 모자는 무슨 색이에요?","blue|red|yellow",1]]},
+m:["It is cold today.|오늘은 추워.","We play in the snow.|우리는 눈 속에서 놀아.","It is sunny today.|오늘은 맑아."]},
+{t:"신나는 운동",
+w:["soccer|축구|I play soccer.","run|달리다|I can run fast.","swim|수영하다|Fish can swim.","ball|공|Kick the ball.","team|팀|We are a team.","win|이기다|Our team wins!"],
+s:["Let's play soccer!|축구 하자!","I can run fast.|나는 빨리 달릴 수 있어.","Pass me the ball.|나한테 공 패스해."],
+r:{h:"The Big Game",p:"Today is the soccer game.|Mina is on the blue team.|Jiho is on the red team.|Mina runs fast and kicks the ball.|Goal!|The blue team wins two to one.|After the game, they eat ice cream together.",
+q:[["미나는 무슨 색 팀이에요?","red|blue|green",1],["경기 점수는?","1 : 0|2 : 1|3 : 2",1],["경기가 끝나고 무엇을 먹어요?","pizza|ice cream|cake",1]]},
+m:["I can run fast.|나는 빨리 달릴 수 있어.","We are a team.|우리는 한 팀이야.","Let's play soccer.|축구 하자."]},
+{t:"몸과 건강",
+w:["head|머리|My head hurts.","hand|손|Wash your hands.","eye|눈(얼굴의)|Close your eyes.","sick|아픈|I feel sick.","sleep|자다|I sleep at ten.","water|물|Drink some water."],
+s:["Wash your hands.|손 씻어.","I feel sick.|나 몸이 안 좋아.","Drink some water.|물 좀 마셔."],
+r:{h:"A Sick Day",p:"Jiho wakes up.|His head hurts.|\"I feel sick,\" he says.|His mom gives him warm water.|Jiho does not go to school.|He sleeps all morning.|In the afternoon, he feels better.|He eats some soup.",
+q:[["지호는 어디가 아파요?","head|hand|leg",0],["엄마가 지호에게 준 것은?","milk|warm water|juice",1],["오후에 지호는 무엇을 먹어요?","soup|bread|rice",0]]},
+m:["Wash your hands.|손 씻어.","I feel sick.|나 몸이 안 좋아.","I sleep at ten.|나는 열 시에 자."]},
+{t:"우리 집",
+w:["house|집|This is my house.","room|방|My room is small.","bed|침대|I sleep in my bed.","kitchen|부엌|Mom is in the kitchen.","door|문|Close the door.","window|창문|Open the window."],
+s:["Where is my bag?|내 가방 어디 있어?","It is in your room.|네 방에 있어.","Close the door, please.|문 좀 닫아 줘."],
+r:{h:"My Room",p:"This is my room.|It is not big, but I like it.|There is a bed next to the window.|My desk is under the clock.|I keep my books on the shelf.|My cat sleeps on my bed every night.",
+q:[["침대는 무엇 옆에 있어요?","door|window|desk",1],["책은 어디에 두어요?","on the shelf|on the bed|on the desk",0],["매일 밤 침대에서 자는 동물은?","dog|cat|rabbit",1]]},
+m:["This is my room.|여기가 내 방이야.","Close the door, please.|문 좀 닫아 줘.","Mom is in the kitchen.|엄마는 부엌에 계셔."]},
+{t:"색깔과 옷",
+w:["red|빨간색|I have a red bag.","blue|파란색|The sky is blue.","shirt|셔츠|I wear a white shirt.","shoes|신발|My shoes are new.","hat|모자|Put on your hat.","wear|입다, 쓰다, 신다|I wear a coat."],
+s:["What color do you like?|무슨 색 좋아해?","I like blue.|나는 파란색이 좋아.","My shoes are new.|내 신발은 새 거야."],
+r:{h:"Shopping Day",p:"Mina goes shopping with her mom.|She needs new shoes.|She tries on white shoes and pink shoes.|The pink shoes are too small.|The white shoes are just right.|Mom also buys her a yellow hat.",
+q:[["미나에게 필요한 것은?","a hat|shoes|a shirt",1],["너무 작은 신발은 무슨 색이에요?","white|pink|black",1],["엄마가 사 준 모자 색은?","yellow|red|blue",0]]},
+m:["I like blue.|나는 파란색이 좋아.","My shoes are new.|내 신발은 새 거야.","I wear a red hat.|나는 빨간 모자를 써."]},
+{t:"나의 하루",
+w:["wake up|일어나다|I wake up at seven.","morning|아침|Good morning!","brush|닦다, 양치하다|I brush my teeth.","homework|숙제|I do my homework.","night|밤|Good night!","every day|매일|I read every day."],
+s:["What time is it?|몇 시야?","It is seven o'clock.|일곱 시야.","I do my homework after school.|나는 방과 후에 숙제를 해."],
+r:{h:"Jiho's Day",p:"Jiho wakes up at seven.|He brushes his teeth and eats breakfast.|He goes to school at eight.|After school, he does his homework.|Then he plays games for thirty minutes.|He goes to bed at ten.",
+q:[["지호는 몇 시에 일어나요?","six|seven|eight",1],["방과 후에 먼저 하는 것은?","play games|do homework|watch TV",1],["지호는 몇 시에 자요?","nine|ten|eleven",1]]},
+m:["I wake up at seven.|나는 일곱 시에 일어나.","I brush my teeth.|나는 이를 닦아.","I do my homework.|나는 숙제를 해."]},
+{t:"우리 동네",
+w:["park|공원|Let's go to the park.","store|가게|The store is open.","library|도서관|I read at the library.","bus|버스|I take the bus.","street|길, 거리|Cross the street carefully.","near|가까운|The park is near my house."],
+s:["Where is the library?|도서관이 어디예요?","It is near the park.|공원 근처에 있어요.","Let's take the bus.|버스 타자."],
+r:{h:"A Trip to the Library",p:"On Saturday, Mina and Jiho go to the library.|It is near the park.|They take the bus.|The library is big and quiet.|Mina finds a book about space.|Jiho finds a comic book.|They read for one hour.",
+q:[["무슨 요일에 도서관에 가요?","Friday|Saturday|Sunday",1],["미나가 찾은 책은 무엇에 관한 책이에요?","space|animals|food",0],["얼마 동안 책을 읽어요?","one hour|two hours|ten minutes",0]]},
+m:["Let's go to the park.|공원에 가자.","I take the bus.|나는 버스를 타.","The library is near my house.|도서관은 우리 집 근처에 있어."]},
+{t:"내 마음, 내 기분",
+w:["sad|슬픈|Why are you sad?","angry|화난|Don't be angry.","tired|피곤한|I am tired.","excited|신난|I am so excited!","scared|무서워하는|I am scared of the dark.","feel|느끼다|How do you feel?"],
+s:["How do you feel?|기분이 어때?","I am so excited!|나 엄청 신나!","Don't be sad.|슬퍼하지 마."],
+r:{h:"A Lost Ball",p:"Jiho is sad.|He lost his new ball at the park.|His friend Mina asks, \"Why are you sad?\"|Jiho tells her.|They look for the ball together.|Mina finds it under a bench.|Now Jiho is happy.|\"Thank you!\" he says.",
+q:[["지호는 왜 슬퍼요?","He lost his ball.|He is sick.|He is hungry.",0],["공은 어디에 있었어요?","under a tree|under a bench|in a bag",1],["지호가 마지막에 한 말은?","Sorry!|Thank you!|Good night!",1]]},
+m:["How do you feel?|기분이 어때?","I am so excited!|나 엄청 신나!","Don't be sad.|슬퍼하지 마."]},
+{t:"즐거운 주말",
+w:["weekend|주말|See you on the weekend.","movie|영화|Let's watch a movie.","draw|그리다|I like to draw.","music|음악|I listen to music.","game|게임, 경기|This game is fun.","trip|여행|We go on a trip."],
+s:["What do you do on the weekend?|주말에 뭐 해?","I like to draw.|나는 그림 그리는 걸 좋아해.","Let's watch a movie.|영화 보자."],
+r:{h:"A Fun Weekend",p:"It is Saturday.|Mina's family goes on a trip to the beach.|Mina swims in the sea.|Her dad takes pictures.|On Sunday, she stays home.|She draws a picture of the beach.|Then she listens to music.|What a fun weekend!",
+q:[["토요일에 어디에 가요?","the mountain|the beach|the zoo",1],["아빠는 바다에서 무엇을 해요?","swims|takes pictures|cooks",1],["일요일에 미나가 그린 것은?","the beach|her cat|a tree",0]]},
+m:["I like to draw.|나는 그림 그리는 걸 좋아해.","Let's watch a movie.|영화 보자.","We go on a trip.|우리는 여행을 가."]}
+];
+
+const IC={
+w:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="4" y="8" width="17" height="21" rx="3"/><path d="M10 5h15a3 3 0 0 1 3 3v17"/></svg>',
+s:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12v8h5l7 6V6l-7 6z"/><path d="M21 11a6 6 0 0 1 0 10M24.5 7.5a11 11 0 0 1 0 17"/></svg>',
+r:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><path d="M16 9c-3-2.5-7-3-11-2v18c4-1 8-.5 11 2 3-2.5 7-3 11-2V7c-4-1-8-.5-11 2z"/><path d="M16 9v18"/></svg>',
+m:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"><rect x="3" y="17" width="12" height="11" rx="2"/><rect x="17" y="17" width="12" height="11" rx="2"/><rect x="10" y="4" width="12" height="11" rx="2"/></svg>'
+};
+const CK_NO='<svg class="o" viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="3"><circle cx="17" cy="17" r="14"/></svg>';
+const CK_YES='<svg class="y" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M10 17.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAR='<svg viewBox="0 0 72 72"><path d="M36 6l8.8 18.6 20.2 2.6-14.8 14 3.8 20L36 51.4 18 61.2l3.8-20L7 27.2l20.2-2.6z" fill="#ffd23f" stroke="#f08a00" stroke-width="3" stroke-linejoin="round"/><circle cx="29" cy="34" r="3" fill="#1d1b33"/><circle cx="43" cy="34" r="3" fill="#1d1b33"/><path d="M29 42q7 6 14 0" fill="none" stroke="#1d1b33" stroke-width="3" stroke-linecap="round"/></svg>';
+const STEPS=[["w","단어 카드","새 단어 6개 뒤집어 보기"],["s","듣고 따라하기","문장 3개, 세 번씩 따라 말하기"],["r","읽기","짧은 이야기와 문제 3개"],["m","문장 만들기","단어 블록 순서 맞추기 3개"]];
+const NAME={w:"단어 카드",s:"듣고 따라하기",r:"읽기",m:"문장 만들기"};
+const WK=["일","월","화","수","목","금","토"];
+const LS="kidEnglish.v1";
+const app=document.getElementById("app");
+const toastEl=document.getElementById("toast");
+const START=new Date(2026,11,12);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const diff=(a,b)=>Math.round((a-b)/864e5);
+
+let st={done:{}},off=0,view="home",pos=0,sub={};
+
+function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.done)st=s}catch(e){}}
+function save(){try{localStorage.setItem(LS,JSON.stringify(st))}catch(e){}}
+function cur(){const d=today();d.setDate(d.getDate()+off);return d}
+function L(){const n=diff(cur(),START);return D[((n%D.length)+D.length)%D.length]}
+function lessonNo(){const n=diff(cur(),START);return ((n%D.length)+D.length)%D.length+1}
+function rec(){return st.done[keyOf(cur())]||{}}
+function mark(id){const k=keyOf(cur());st.done[k]=Object.assign({},st.done[k],{[id]:1});save()}
+function full(k){const r=st.done[k];return !!(r&&r.w&&r.s&&r.r&&r.m)}
+function streak(){const d=today();if(!full(keyOf(d)))d.setDate(d.getDate()-1);let n=0;while(full(keyOf(d))){n++;d.setDate(d.getDate()-1)}return n}
+
+let voice=null;
+const BAD=/Fred|Albert|Bad News|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Kathy|Bahh|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley/i;
+function vScore(v){let n=v.name||"",sc=0;
+  if(/^en[-_]US/i.test(v.lang))sc+=10;else if(/^en/i.test(v.lang))sc+=4;else return -99;
+  if(/premium|enhanced|natural|neural/i.test(n))sc+=8;
+  if(/Samantha|Ava|Allison|Susan|Zoe|Nicky|Evan|Tom|Google US English|Aria|Jenny|Guy|Michelle/i.test(n))sc+=5;
+  if(/Google|Online/i.test(n))sc+=2;
+  if(BAD.test(n))sc-=30;return sc}
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>vScore(v)>0).sort((a,b)=>vScore(b)-vScore(a))}catch(e){return[]}}
+function pickVoice(){const v=enVoices();voice=(st.voice&&v.find(x=>x.name===st.voice))||v[0]||null}
+if("speechSynthesis" in window){try{speechSynthesis.onvoiceschanged=()=>{pickVoice();const d=document.querySelector(".set");if(view==="home"&&!(d&&d.open))render()}}catch(e){}}
+function speak(t,slow){
+  if(!("speechSynthesis" in window)){toast("이 기기에서는 소리 기능이 안 돼요");return}
+  if(!voice)pickVoice();
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";if(voice)u.voice=voice;u.rate=slow?0.65:0.92;speechSynthesis.speak(u)}catch(e){toast("소리를 낼 수 없어요")}
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const UA=navigator.userAgent||"";
+const inKakao=/KAKAOTALK/i.test(UA);
+const isIOS=/iPhone|iPad|iPod/i.test(UA)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+let installEv=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;if(view==="home")render()});
+const NUM={0:"zero",1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",20:"twenty",30:"thirty"};
+const norm=t=>String(t).toLowerCase().replace(/(\d+):00/g,"$1 oclock").replace(/\d+/g,d=>NUM[d]||d).replace(/[’']/g,"").replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);
+function match(target,heard){const H=norm(heard);let hit=0;const T=norm(target);const marks=T.map(w=>{const i=H.indexOf(w);if(i>=0){H.splice(i,1);hit++;return[w,1]}return[w,0]});return{score:T.length?hit/T.length:0,marks}}
+let recog=null;
+const MICERR={"not-allowed":"마이크 사용이 막혀 있어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.","service-not-allowed":"이 브라우저에서는 말하기 인식을 쓸 수 없어요. Chrome이나 Safari로 열어 주세요.","no-speech":"소리가 안 들렸어요. 마이크 버튼을 누르고 조금 더 크게 말해 봐요.","audio-capture":"마이크를 찾을 수 없어요.","network":"말하기 인식은 인터넷이 연결되어 있어야 해요.","aborted":""};
+let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
+
+const CAKE=[["w","#f58fab","#d9667f"],["s","#f6dc5c","#d1b52f"],["r","#b49ad6","#8c70b3"],["m","#f7f4ef","#d8cfc2"]];
+function plate(r){
+  const n=CAKE.filter(c=>r[c[0]]).length;
+  const balls=CAKE.map((c,i)=>{const x=78+i*68,on=r[c[0]];
+    return on?`<g><ellipse cx="${x}" cy="112" rx="27" ry="7" fill="#000" opacity=".35"/><circle cx="${x}" cy="90" r="27" fill="${c[1]}"/><path d="M${x-27} 90a27 27 0 0 0 54 0a27 18 0 0 1-54 0z" fill="${c[2]}" opacity=".55"/><ellipse cx="${x-9}" cy="78" rx="9" ry="6" fill="#fff" opacity=".65"/></g>`
+      :`<circle cx="${x}" cy="90" r="25" fill="none" stroke="#8a8590" stroke-width="2.5" stroke-dasharray="5 6"/>`}).join("");
+  const candle=n===4?`<rect x="175" y="18" width="10" height="56" rx="3" fill="#dfe8ff"/><path d="M175 28l10-6M175 40l10-6M175 52l10-6M175 64l10-6" stroke="#4a6fe0" stroke-width="3"/><path d="M180 2c7 8 7 14 0 16c-7-2-7-8 0-16z" fill="#ffb02e"/>`:"";
+  return `<svg class="plate" viewBox="0 0 360 150" role="img" aria-label="경단 ${n}개 모음"><ellipse cx="180" cy="108" rx="172" ry="40" fill="#2b292e"/><ellipse cx="180" cy="102" rx="156" ry="32" fill="#3a373e"/>${candle}${balls}</svg>`;
+}
+function head(id,count){return `<div class="hd"><button class="back" id="back" aria-label="오늘 화면으로">‹ 오늘</button><b>${NAME[id]}</b><span>${count||""}</span></div>`}
+
+function home(){
+  const d=cur(),r=rec(),n=STEPS.filter(s=>r[s[0]]).length,lz=L();
+  const label=off===0?"오늘":off===-1?"어제":(-off)+"일 전";
+  app.innerHTML=`<div class="hero"><div class="wrap">
+<div class="who"><img class="me" src="sodam.jpg" alt="소담이"><div><h1>소글리쉬</h1><p class="sub">소담이의 매일 영어</p><div class="streak">연속 <b>${streak()}</b>일째</div></div></div>
+<div class="bubble">${n===4?"Great job, Sodam!":n?"Keep going!":"Hi, Sodam! Let's study!"}</div>
+<div class="daynav"><button class="round" id="prev" aria-label="전날 공부" ${off<=-13?"disabled":""}>‹</button>
+<div><div class="date">${label} · ${d.getMonth()+1}월 ${d.getDate()}일 (${WK[d.getDay()]})</div><div class="theme">Day ${lessonNo()} · ${esc(lz.t)}</div></div>
+<button class="round" id="next" aria-label="다음 날로" ${off>=0?"disabled":""}>›</button></div>
+${plate(r)}
+<p class="mtxt">${n===4?"오늘 경단 4개를 다 모았어요!":`한 단계를 마칠 때마다 경단이 하나씩 생겨요 (${n} / 4)`}</p>
+</div></div>
+<div class="wrap">
+${n===4?`<div class="party">${STAR}<div><h2>참 잘했어요!</h2><p>내일은 새 단어와 새 이야기가 기다려요. 다시 해 보고 싶은 단계는 눌러서 또 할 수 있어요.</p></div></div>`:""}
+<div class="steps">${STEPS.map((s,i)=>`<button class="step${r[s[0]]?" done":""}" data-go="${s[0]}"><span class="ic c${i}">${IC[s[0]]}</span><span><b>${i+1}. ${s[1]}</b><small>${s[2]}</small></span><span class="ck">${r[s[0]]?CK_YES:CK_NO}</span></button>`).join("")}</div>
+${notes()}
+${settings()}
+<p class="foot">공부한 기록은 이 폰에만 저장돼요.</p>
+</div>`;
+  document.getElementById("prev").onclick=()=>{off--;render()};
+  document.getElementById("next").onclick=()=>{off++;render()};
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+  const $=id=>document.getElementById(id);
+  if($("ext"))$("ext").onclick=()=>{location.href="kakaotalk://web/openExternal?url="+encodeURIComponent(location.href)};
+  if($("inst"))$("inst").onclick=()=>{const e=installEv;installEv=null;if(e){e.prompt();e.userChoice.finally(()=>render())}};
+  if($("hideInst"))$("hideInst").onclick=()=>{st.hideInstall=1;save();render()};
+  if($("vs"))$("vs").onchange=e=>{st.voice=e.target.value;save();pickVoice();speak("Hello, Sodam! Let's study English.")};
+  if($("vt"))$("vt").onclick=()=>speak("Hello, Sodam! Let's study English.");
+}
+function notes(){
+  if(inKakao)return `<div class="note"><b>카카오톡 안에서 열려 있어요</b><p>마이크 말하기와 홈 화면 추가는 Chrome이나 Safari에서 열어야 잘 돼요.</p>${isIOS?'<p>오른쪽 아래 공유 버튼을 누르고 \'Safari로 열기\'를 눌러 주세요.</p>':'<div class="row"><button class="btn pri" id="ext">Chrome으로 열기</button></div>'}</div>`;
+  if(standalone()||st.hideInstall)return "";
+  if(installEv)return `<div class="note"><b>앱처럼 쓰기</b><p>홈 화면에 소글리쉬 아이콘을 만들면 앱처럼 바로 열 수 있어요.</p><div class="row"><button class="btn pri" id="inst">홈 화면에 추가</button><button class="btn" id="hideInst">괜찮아요</button></div></div>`;
+  if(isIOS)return `<div class="note"><b>앱처럼 쓰기</b><p>Safari 아래쪽 공유 버튼을 누르고 '홈 화면에 추가'를 누르면 소글리쉬 아이콘이 생겨요.</p><div class="row"><button class="btn" id="hideInst">알겠어요</button></div></div>`;
+  return `<div class="note"><b>앱처럼 쓰기</b><p>Chrome 오른쪽 위 메뉴에서 '홈 화면에 추가'를 누르면 소글리쉬 아이콘이 생겨요.</p><div class="row"><button class="btn" id="hideInst">알겠어요</button></div></div>`;
+}
+function settings(){
+  const v=enVoices();
+  return `<details class="set"><summary>영어 목소리 고르기</summary>
+${v.length?`<label for="vs">이 폰에 있는 영어 목소리 중에서 골라요</label><select id="vs">${v.map(x=>`<option value="${esc(x.name)}"${voice&&voice.name===x.name?" selected":""}>${esc(x.name)}</option>`).join("")}</select>
+<div class="row"><button class="btn" id="vt">들어 보기</button></div>`:"<p>이 폰에서 영어 목소리를 찾지 못했어요.</p>"}
+<p>${isIOS?"아이폰은 설정 > 손쉬운 사용 > 읽기 및 말하기 > 음성 > 영어에서 'Samantha(고품질)'나 'Ava(프리미엄)'를 내려받으면 더 자연스러워요.":"안드로이드는 설정에서 'Google 음성 인식 및 합성' 영어(미국) 음성을 내려받으면 더 자연스러워요."}</p></details>`;
+}
+
+function go(v){view=v;pos=0;sub={};
+  if(v==="m")setupMake();
+  render();window.scrollTo(0,0);
+  if(v==="w")speak(L().w[0].split("|")[0]);
+}
+function finish(id){mark(id);view="home";render();window.scrollTo(0,0);
+  toast(full(keyOf(cur()))?"오늘 프로그램 완료! 최고예요":`${NAME[id]} 끝! 잘했어요`)}
+
+function words(){
+  const list=L().w,[en,ko,ex]=list[pos].split("|"),last=pos===list.length-1;
+  app.innerHTML=`<div class="wrap">${head("w",`${pos+1} / ${list.length}`)}
+<div class="card${sub.f?" f":""}" id="card" tabindex="0" role="button" aria-label="카드 뒤집기">
+<div class="in"><div class="face front"><span class="en">${esc(en)}</span><small>카드를 누르면 뜻이 나와요</small></div>
+<div class="face back-f"><span class="ko">${esc(ko)}</span><p class="ex">${esc(ex)}</p></div></div></div>
+<div class="row"><button class="btn" id="sp">단어 듣기</button><button class="btn" id="spx">예문 듣기</button></div>
+<div class="row"><button class="btn" id="pv" ${pos===0?"disabled":""}>이전</button><button class="btn pri" id="nx">${last?"다 했어요":"다음 단어"}</button></div>
+</div>`;
+  const card=document.getElementById("card");
+  const flip=()=>{sub.f=!sub.f;card.classList.toggle("f",sub.f)};
+  card.onclick=flip;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+  document.getElementById("sp").onclick=()=>speak(en);
+  document.getElementById("spx").onclick=()=>speak(ex);
+  document.getElementById("pv").onclick=()=>{pos--;sub.f=false;render();speak(list[pos].split("|")[0])};
+  document.getElementById("nx").onclick=()=>{if(last)return finish("w");pos++;sub.f=false;render();speak(list[pos].split("|")[0])};
+  hookBack();
+}
+
+function say(){
+  const list=L().s,[en,ko]=list[pos].split("|"),n=sub.n||0;
+  const res=sub.res,err=sub.err;
+  app.innerHTML=`<div class="wrap">${head("s",`${pos+1} / ${list.length}`)}
+<div class="panel"><p class="en-l">${esc(en)}</p><p class="ko-s">${esc(ko)}</p></div>
+<div class="row"><button class="btn" id="sp">듣기</button><button class="btn" id="sl">천천히 듣기</button></div>
+<p class="hint">${SR?"먼저 듣고, 마이크 버튼을 누른 다음 따라 말해 봐요. 세 번 성공하면 다음 문장!":"먼저 듣고, 소리 내어 따라 말해 봐요. 한 번 말할 때마다 아래 버튼을 눌러요."}</p>
+<div class="dots" aria-label="${n}번 따라 말함">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
+${SR?`<div class="row"><button class="btn mic${sub.listening?" on":""}" id="mic">${sub.listening?"듣고 있어요… 말해 봐요":"마이크 누르고 말하기"}</button></div>`:""}
+${res?`<div class="said"><div class="wl">${res.marks.map(m=>`<span class="${m[1]?"w-ok":"w-no"}">${esc(m[0])}</span>`).join(" ")}</div><p>${res.score>=0.75?`잘했어요! ${Math.round(res.score*100)}점`:`${Math.round(res.score*100)}점. 빨간 단어를 잘 듣고 다시 해 봐요.`}</p><p>들린 말: ${esc(res.text)}</p></div>`:""}
+${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICERR[err]||"말하기 인식이 잘 안 됐어요. 다시 해 봐요.")}${inKakao?" 카카오톡 말고 Chrome이나 Safari로 열어 주세요.":""}</p>`:""}
+<div class="row"><button class="btn ${SR?"ghost":"pri"}" id="rep">${SR?"마이크 없이 따라 했어요":"따라 말했어요"} (${n} / 3)</button></div>
+</div>`;
+  const $=id=>document.getElementById(id);
+  const step=()=>{
+    sub.n=(sub.n||0)+1;
+    if(sub.n>=3){if(pos===list.length-1)return finish("s");pos++;sub={heard:1};render();toast("좋아요! 다음 문장");speak(list[pos].split("|")[0]);return}
+    render();
+  };
+  $("sp").onclick=()=>{sub.heard=1;speak(en)};
+  $("sl").onclick=()=>{sub.heard=1;speak(en,true)};
+  $("rep").onclick=()=>{
+    if(!sub.heard){toast("먼저 듣기 버튼을 눌러 들어 봐요");return}
+    sub.res=null;sub.err=null;step();if(view==="s")speak(list[pos].split("|")[0]);
+  };
+  if($("mic"))$("mic").onclick=()=>{
+    if(sub.listening){try{recog&&recog.stop()}catch(e){}return}
+    try{speechSynthesis.cancel()}catch(e){}
+    try{recog&&recog.abort()}catch(e){}
+    let got=false;const r=new SR();recog=r;
+    r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
+    r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);let best=null;
+      for(const a of alts){const m=match(en,a);if(!best||m.score>best.score)best=Object.assign(m,{text:a})}
+      sub.listening=0;sub.err=null;sub.res=best;
+      if(best.score>=0.75)step();else render()};
+    r.onerror=e=>{sub.listening=0;sub.err=e.error||"x";render()};
+    r.onend=()=>{if(sub.listening){sub.listening=0;if(!got&&!sub.err)sub.err="no-speech";render()}};
+    try{r.start();sub.listening=1;sub.err=null;sub.res=null;render()}catch(e){sub.err="x";render()}
+  };
+  hookBack();
+}
+
+function read(){
+  const r=L().r,ss=r.p.split("|");sub.ok=sub.ok||[];sub.bad=sub.bad||[];
+  const all=r.q.every((q,i)=>sub.ok[i]);
+  app.innerHTML=`<div class="wrap">${head("r","")}
+<div class="story"><h2>${esc(r.h)}</h2><p>${ss.map((s,i)=>`<span class="sn" data-s="${i}">${esc(s)}</span>`).join(" ")}</p>
+<p class="tip">문장을 누르면 그 문장만 들을 수 있어요.</p>
+<div class="row"><button class="btn" id="sp">이야기 듣기</button><button class="btn" id="sl">천천히 듣기</button></div></div>
+${r.q.map((q,i)=>{const o=q[1].split("|");return `<div class="q"><h3>${i+1}. ${esc(q[0])}</h3><div class="opts">${o.map((t,j)=>`<button class="opt${sub.ok[i]&&j===q[2]?" ok":""}${!sub.ok[i]&&sub.bad[i]===j?" no":""}" data-q="${i}" data-o="${j}">${esc(t)}</button>`).join("")}</div>
+<p class="msg ${sub.ok[i]?"ok":sub.bad[i]!=null?"no":""}">${sub.ok[i]?"정답이에요!":sub.bad[i]!=null?"다시 한번 이야기를 읽고 골라 봐요.":""}</p></div>`}).join("")}
+<div class="row"><button class="btn pri" id="dn" ${all?"":"disabled"}>${all?"다 했어요":"문제를 모두 맞히면 끝나요"}</button></div>
+</div>`;
+  const text=ss.join(" ");
+  document.getElementById("sp").onclick=()=>speak(text);
+  document.getElementById("sl").onclick=()=>speak(text,true);
+  app.querySelectorAll(".sn").forEach(el=>el.onclick=()=>{app.querySelectorAll(".sn").forEach(x=>x.classList.remove("on"));el.classList.add("on");speak(ss[+el.dataset.s],true)});
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+    const q=+b.dataset.q,o=+b.dataset.o;if(sub.ok[q])return;
+    if(o===r.q[q][2]){sub.ok[q]=1;sub.bad[q]=null}else sub.bad[q]=o;
+    const y=window.scrollY;render();window.scrollTo(0,y);
+  });
+  document.getElementById("dn").onclick=()=>{if(all)finish("r")};
+  hookBack();
+}
+
+function shuffle(n){const a=[...Array(n).keys()];if(n<2)return a;let t=0;do{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}t++}while(a.every((v,i)=>v===i)&&t<20);return a}
+function setupMake(){const en=L().m[pos].split("|")[0];sub={order:shuffle(en.split(" ").length),pick:[],res:""}}
+function make(){
+  const list=L().m,[en,ko]=list[pos].split("|"),wd=en.split(" ");
+  if(!sub.order)setupMake();
+  const left=sub.order.filter(i=>!sub.pick.includes(i)),done=sub.res==="ok";
+  app.innerHTML=`<div class="wrap">${head("m",`${pos+1} / ${list.length}`)}
+<div class="prompt"><small>이 뜻이 되도록 영어 단어를 순서대로 눌러요</small><b>${esc(ko)}</b></div>
+<div class="slot ${sub.res}" id="slot">${sub.pick.length?sub.pick.map(i=>`<button class="tile" data-back="${i}" ${done?"disabled":""}>${esc(wd[i])}</button>`).join(""):'<span class="ph">여기에 단어가 들어와요</span>'}</div>
+<p class="msg ${sub.res}" style="text-align:center">${done?"딩동댕! 정답이에요.":sub.res==="no"?"순서가 조금 달라요. 단어를 눌러서 빼고 다시 해 봐요.":""}</p>
+<div class="pool">${left.map(i=>`<button class="tile" data-add="${i}">${esc(wd[i])}</button>`).join("")}</div>
+<div class="row">${done?`<button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${pos===list.length-1?"다 했어요":"다음 문장"}</button>`:`<button class="btn" id="hint">힌트 듣기</button><button class="btn" id="clr" ${sub.pick.length?"":"disabled"}>처음부터</button><button class="btn pri" id="chk" ${left.length?"disabled":""}>확인</button>`}</div>
+</div>`;
+  app.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{sub.pick.push(+b.dataset.add);sub.res="";render()});
+  app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sub.pick=sub.pick.filter(i=>i!==+b.dataset.back);sub.res="";render()});
+  const $=id=>document.getElementById(id);
+  if(done){
+    $("sp").onclick=()=>speak(en);
+    $("nx").onclick=()=>{if(pos===list.length-1)return finish("m");pos++;setupMake();render()};
+  }else{
+    $("hint").onclick=()=>speak(en,true);
+    $("clr").onclick=()=>{sub.pick=[];sub.res="";render()};
+    $("chk").onclick=()=>{const ok=sub.pick.map(i=>wd[i]).join(" ")===en;sub.res=ok?"ok":"no";render();if(ok)speak(en)};
+  }
+  hookBack();
+}
+
+function hookBack(){const b=document.getElementById("back");if(b)b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}try{recog&&recog.abort()}catch(e){}view="home";render();window.scrollTo(0,0)}}
+function render(){({home,w:words,s:say,r:read,m:make}[view]||home)()}
+
+function start(h){
+  load();pickVoice();
+  if(h&&typeof h==="object"&&h.view){off=h.off||0;view=h.view;pos=h.pos||0;sub=h.sub||{}}
+  render();
+}
+start({});
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
+}
+</script>
+</body>
+</html>
