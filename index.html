@@ -107,6 +107,9 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-
 .opt.no{border-color:var(--no);background:var(--nobg)}
 .msg{min-height:26px;font-size:15px;margin:6px 0 0}
 .msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.pic{position:relative;margin:14px 0 12px;border-radius:22px;overflow:hidden;background:var(--sun)}
+.pic img{display:block;width:100%;max-height:min(46vh,360px);object-fit:contain}
+.pic figcaption{position:absolute;left:10px;top:10px;background:var(--coral);color:#fff;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px}
 .slot{min-height:120px;border:3px dashed var(--line);border-radius:22px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-top:14px;background:var(--card)}
 .slot.ok{border-style:solid;border-color:var(--ok);background:var(--okbg)}
 .slot.no{border-style:solid;border-color:var(--no)}
@@ -193,121 +196,121 @@ w:["name|이름|My name is Jiho.","friend|친구|She is my friend.","happy|행�
 s:["Hello, my name is Jiho.|안녕, 내 이름은 지호야.","Nice to meet you.|만나서 반가워.","I like dogs and pizza.|나는 개랑 피자를 좋아해."],
 r:{h:"New Friend",p:"Hi! I am Mina.|I am ten years old.|I live in Seoul.|I like dogs and pizza.|My best friend is Jiho.|We play soccer after school.|I am happy with my friends.",
 q:[["미나는 몇 살이에요?","nine|ten|eleven",1],["미나가 좋아하는 음식은?","pizza|rice|bread",0],["미나와 지호는 방과 후에 무엇을 해요?","play soccer|play the piano|play games",0]]},
-m:["I like dogs.|나는 개를 좋아해.","My name is Mina.|내 이름은 미나야.","We play together.|우리는 함께 놀아."]},
+m:["I like dogs.|나는 개를 좋아해.","My name is Mina.|내 이름은 미나야.","We play together.|우리는 함께 놀아.","This is my funny face.|이건 내 웃긴 얼굴이야.|p01"]},
 {t:"우리 가족",
 w:["mom|엄마|My mom is kind.","dad|아빠|My dad cooks dinner.","sister|언니, 누나, 여동생|My sister reads books.","brother|형, 오빠, 남동생|My brother is tall.","family|가족|I love my family.","together|함께|We eat together."],
 s:["This is my family.|이건 우리 가족이야.","My brother is tall.|우리 형은 키가 커.","I love my mom and dad.|나는 엄마 아빠를 사랑해."],
 r:{h:"My Family",p:"There are four people in my family.|My dad is a cook.|My mom is a teacher.|My brother is twelve.|He likes basketball.|On Sunday, we eat lunch together.|I love my family.",
 q:[["가족은 모두 몇 명이에요?","three|four|five",1],["아빠는 무슨 일을 해요?","cook|teacher|doctor",0],["일요일에 가족은 무엇을 해요?","eat lunch together|go to school|watch a movie",0]]},
-m:["I love my family.|나는 우리 가족을 사랑해.","My dad is a cook.|우리 아빠는 요리사야.","We eat lunch together.|우리는 함께 점심을 먹어."]},
+m:["I love my family.|나는 우리 가족을 사랑해.","My dad is a cook.|우리 아빠는 요리사야.","We eat lunch together.|우리는 함께 점심을 먹어.","There are four people in my family.|우리 가족은 네 명이야.|p02"]},
 {t:"학교에서",
 w:["school|학교|I go to school.","teacher|선생님|My teacher is kind.","book|책|Open your book.","desk|책상|The pen is on the desk.","class|수업, 반|English class is fun.","learn|배우다|I learn English."],
 s:["Good morning, teacher.|선생님, 안녕하세요.","Open your book, please.|책을 펴 주세요.","English class is fun.|영어 수업은 재미있어."],
 r:{h:"At School",p:"I go to school at eight thirty.|My classroom is on the third floor.|My teacher is Ms. Kim.|She is very kind.|Today we have math, English, and art.|Art is my favorite class.|I draw a big tree.",
 q:[["몇 시에 학교에 가요?","eight|eight thirty|nine",1],["가장 좋아하는 수업은?","math|English|art",2],["미술 시간에 무엇을 그려요?","a big tree|a dog|a house",0]]},
-m:["I go to school.|나는 학교에 가.","My teacher is kind.|우리 선생님은 친절해.","I learn English.|나는 영어를 배워."]},
+m:["I go to school.|나는 학교에 가.","My teacher is kind.|우리 선생님은 친절해.","I learn English.|나는 영어를 배워.","My sister and I are best friends.|언니랑 나는 제일 친한 친구야.|p03"]},
 {t:"맛있는 음식",
 w:["apple|사과|I eat an apple.","milk|우유|I drink milk.","bread|빵|This bread is soft.","hungry|배고픈|I am hungry.","delicious|맛있는|It is delicious.","breakfast|아침밥|I eat breakfast at seven."],
 s:["I am hungry.|배고파.","Can I have some milk?|우유 좀 마셔도 돼요?","This is delicious!|이거 맛있다!"],
 r:{h:"Breakfast Time",p:"It is seven o'clock.|Jiho is hungry.|His mom makes breakfast.|There is bread, milk, and an apple.|Jiho eats the bread first.|Then he drinks the milk.|\"It is delicious!\" he says.",
 q:[["지금 몇 시예요?","six|seven|eight",1],["아침밥을 만드는 사람은?","dad|mom|Jiho",1],["지호가 제일 먼저 먹은 것은?","apple|milk|bread",2]]},
-m:["I eat an apple.|나는 사과를 먹어.","I am hungry.|나는 배고파.","I drink milk every day.|나는 매일 우유를 마셔."]},
+m:["I eat an apple.|나는 사과를 먹어.","I am hungry.|나는 배고파.","I drink milk every day.|나는 매일 우유를 마셔.","I ate all my food.|나는 음식을 다 먹었어.|p04"]},
 {t:"동물 친구들",
 w:["dog|개|The dog is running.","cat|고양이|The cat is sleeping.","bird|새|A bird can fly.","rabbit|토끼|The rabbit has long ears.","zoo|동물원|We go to the zoo.","cute|귀여운|The puppy is cute."],
 s:["I have a cat.|나는 고양이를 키워.","The rabbit is cute.|그 토끼는 귀여워.","Birds can fly.|새는 날 수 있어."],
 r:{h:"At the Zoo",p:"Today Mina goes to the zoo with her dad.|She sees a big elephant.|It has a long nose.|Next, she sees monkeys.|They eat bananas.|Mina likes the small rabbits best.|They are so cute!",
 q:[["미나는 누구와 동물원에 가요?","mom|dad|a friend",1],["원숭이는 무엇을 먹어요?","apples|bananas|carrots",1],["미나가 가장 좋아하는 동물은?","elephants|monkeys|rabbits",2]]},
-m:["I have a cat.|나는 고양이를 키워.","Birds can fly.|새는 날 수 있어.","The rabbit is cute.|그 토끼는 귀여워."]},
+m:["I have a cat.|나는 고양이를 키워.","Birds can fly.|새는 날 수 있어.","The rabbit is cute.|그 토끼는 귀여워.","Mom and Dad live in a cave.|엄마 아빠가 동굴에 살아.|p05"]},
 {t:"오늘의 날씨",
 w:["sunny|맑은|It is sunny today.","rain|비|I like the rain.","cold|추운|It is cold in winter.","hot|더운|It is hot in summer.","snow|눈(하늘에서 내리는)|We play in the snow.","umbrella|우산|Take your umbrella."],
 s:["How is the weather?|날씨 어때?","It is cold today.|오늘은 추워.","Take your umbrella.|우산 챙겨."],
 r:{h:"Snow Day",p:"It is December.|It is very cold.|Jiho looks out the window.|It is snowing!|He puts on his coat and gloves.|He goes outside with his sister.|They make a big snowman.|It has a red hat.",
 q:[["지금은 몇 월이에요?","October|November|December",2],["지호는 누구와 밖에 나가요?","his sister|his brother|his dad",0],["눈사람 모자는 무슨 색이에요?","blue|red|yellow",1]]},
-m:["It is cold today.|오늘은 추워.","We play in the snow.|우리는 눈 속에서 놀아.","It is sunny today.|오늘은 맑아."]},
+m:["It is cold today.|오늘은 추워.","We play in the snow.|우리는 눈 속에서 놀아.","It is sunny today.|오늘은 맑아.","It is sunny and warm.|날씨가 맑고 따뜻해.|p06"]},
 {t:"신나는 운동",
 w:["soccer|축구|I play soccer.","run|달리다|I can run fast.","swim|수영하다|Fish can swim.","ball|공|Kick the ball.","team|팀|We are a team.","win|이기다|Our team wins!"],
 s:["Let's play soccer!|축구 하자!","I can run fast.|나는 빨리 달릴 수 있어.","Pass me the ball.|나한테 공 패스해."],
 r:{h:"The Big Game",p:"Today is the soccer game.|Mina is on the blue team.|Jiho is on the red team.|Mina runs fast and kicks the ball.|Goal!|The blue team wins two to one.|After the game, they eat ice cream together.",
 q:[["미나는 무슨 색 팀이에요?","red|blue|green",1],["경기 점수는?","1 : 0|2 : 1|3 : 2",1],["경기가 끝나고 무엇을 먹어요?","pizza|ice cream|cake",1]]},
-m:["I can run fast.|나는 빨리 달릴 수 있어.","We are a team.|우리는 한 팀이야.","Let's play soccer.|축구 하자."]},
+m:["I can run fast.|나는 빨리 달릴 수 있어.","We are a team.|우리는 한 팀이야.","Let's play soccer.|축구 하자.","We ride a rail bike today.|우리는 오늘 레일바이크를 타.|p07"]},
 {t:"몸과 건강",
 w:["head|머리|My head hurts.","hand|손|Wash your hands.","eye|눈(얼굴의)|Close your eyes.","sick|아픈|I feel sick.","sleep|자다|I sleep at ten.","water|물|Drink some water."],
 s:["Wash your hands.|손 씻어.","I feel sick.|나 몸이 안 좋아.","Drink some water.|물 좀 마셔."],
 r:{h:"A Sick Day",p:"Jiho wakes up.|His head hurts.|\"I feel sick,\" he says.|His mom gives him warm water.|Jiho does not go to school.|He sleeps all morning.|In the afternoon, he feels better.|He eats some soup.",
 q:[["지호는 어디가 아파요?","head|hand|leg",0],["엄마가 지호에게 준 것은?","milk|warm water|juice",1],["오후에 지호는 무엇을 먹어요?","soup|bread|rice",0]]},
-m:["Wash your hands.|손 씻어.","I feel sick.|나 몸이 안 좋아.","I sleep at ten.|나는 열 시에 자."]},
+m:["Wash your hands.|손 씻어.","I feel sick.|나 몸이 안 좋아.","I sleep at ten.|나는 열 시에 자.","Kimchi is good for my body.|김치는 내 몸에 좋아.|p04"]},
 {t:"우리 집",
 w:["house|집|This is my house.","room|방|My room is small.","bed|침대|I sleep in my bed.","kitchen|부엌|Mom is in the kitchen.","door|문|Close the door.","window|창문|Open the window."],
 s:["Where is my bag?|내 가방 어디 있어?","It is in your room.|네 방에 있어.","Close the door, please.|문 좀 닫아 줘."],
 r:{h:"My Room",p:"This is my room.|It is not big, but I like it.|There is a bed next to the window.|My desk is under the clock.|I keep my books on the shelf.|My cat sleeps on my bed every night.",
 q:[["침대는 무엇 옆에 있어요?","door|window|desk",1],["책은 어디에 두어요?","on the shelf|on the bed|on the desk",0],["매일 밤 침대에서 자는 동물은?","dog|cat|rabbit",1]]},
-m:["This is my room.|여기가 내 방이야.","Close the door, please.|문 좀 닫아 줘.","Mom is in the kitchen.|엄마는 부엌에 계셔."]},
+m:["This is my room.|여기가 내 방이야.","Close the door, please.|문 좀 닫아 줘.","Mom is in the kitchen.|엄마는 부엌에 계셔.","I take a selfie at home.|나는 집에서 셀카를 찍어.|p01"]},
 {t:"색깔과 옷",
 w:["red|빨간색|I have a red bag.","blue|파란색|The sky is blue.","shirt|셔츠|I wear a white shirt.","shoes|신발|My shoes are new.","hat|모자|Put on your hat.","wear|입다, 쓰다, 신다|I wear a coat."],
 s:["What color do you like?|무슨 색 좋아해?","I like blue.|나는 파란색이 좋아.","My shoes are new.|내 신발은 새 거야."],
 r:{h:"Shopping Day",p:"Mina goes shopping with her mom.|She needs new shoes.|She tries on white shoes and pink shoes.|The pink shoes are too small.|The white shoes are just right.|Mom also buys her a yellow hat.",
 q:[["미나에게 필요한 것은?","a hat|shoes|a shirt",1],["너무 작은 신발은 무슨 색이에요?","white|pink|black",1],["엄마가 사 준 모자 색은?","yellow|red|blue",0]]},
-m:["I like blue.|나는 파란색이 좋아.","My shoes are new.|내 신발은 새 거야.","I wear a red hat.|나는 빨간 모자를 써."]},
+m:["I like blue.|나는 파란색이 좋아.","My shoes are new.|내 신발은 새 거야.","I wear a red hat.|나는 빨간 모자를 써.","Mom and Dad wear black clothes.|엄마 아빠는 검은 옷을 입었어.|p08"]},
 {t:"나의 하루",
 w:["wake up|일어나다|I wake up at seven.","morning|아침|Good morning!","brush|닦다, 양치하다|I brush my teeth.","homework|숙제|I do my homework.","night|밤|Good night!","every day|매일|I read every day."],
 s:["What time is it?|몇 시야?","It is seven o'clock.|일곱 시야.","I do my homework after school.|나는 방과 후에 숙제를 해."],
 r:{h:"Jiho's Day",p:"Jiho wakes up at seven.|He brushes his teeth and eats breakfast.|He goes to school at eight.|After school, he does his homework.|Then he plays games for thirty minutes.|He goes to bed at ten.",
 q:[["지호는 몇 시에 일어나요?","six|seven|eight",1],["방과 후에 먼저 하는 것은?","play games|do homework|watch TV",1],["지호는 몇 시에 자요?","nine|ten|eleven",1]]},
-m:["I wake up at seven.|나는 일곱 시에 일어나.","I brush my teeth.|나는 이를 닦아.","I do my homework.|나는 숙제를 해."]},
+m:["I wake up at seven.|나는 일곱 시에 일어나.","I brush my teeth.|나는 이를 닦아.","I do my homework.|나는 숙제를 해.","The king and queen eat dinner.|왕과 왕비가 저녁을 먹어.|p09"]},
 {t:"우리 동네",
 w:["park|공원|Let's go to the park.","store|가게|The store is open.","library|도서관|I read at the library.","bus|버스|I take the bus.","street|길, 거리|Cross the street carefully.","near|가까운|The park is near my house."],
 s:["Where is the library?|도서관이 어디예요?","It is near the park.|공원 근처에 있어요.","Let's take the bus.|버스 타자."],
 r:{h:"A Trip to the Library",p:"On Saturday, Mina and Jiho go to the library.|It is near the park.|They take the bus.|The library is big and quiet.|Mina finds a book about space.|Jiho finds a comic book.|They read for one hour.",
 q:[["무슨 요일에 도서관에 가요?","Friday|Saturday|Sunday",1],["미나가 찾은 책은 무엇에 관한 책이에요?","space|animals|food",0],["얼마 동안 책을 읽어요?","one hour|two hours|ten minutes",0]]},
-m:["Let's go to the park.|공원에 가자.","I take the bus.|나는 버스를 타.","The library is near my house.|도서관은 우리 집 근처에 있어."]},
+m:["Let's go to the park.|공원에 가자.","I take the bus.|나는 버스를 타.","The library is near my house.|도서관은 우리 집 근처에 있어.","We visit an old Korean house.|우리는 옛날 한옥에 가.|p02"]},
 {t:"내 마음, 내 기분",
 w:["sad|슬픈|Why are you sad?","angry|화난|Don't be angry.","tired|피곤한|I am tired.","excited|신난|I am so excited!","scared|무서워하는|I am scared of the dark.","feel|느끼다|How do you feel?"],
 s:["How do you feel?|기분이 어때?","I am so excited!|나 엄청 신나!","Don't be sad.|슬퍼하지 마."],
 r:{h:"A Lost Ball",p:"Jiho is sad.|He lost his new ball at the park.|His friend Mina asks, \"Why are you sad?\"|Jiho tells her.|They look for the ball together.|Mina finds it under a bench.|Now Jiho is happy.|\"Thank you!\" he says.",
 q:[["지호는 왜 슬퍼요?","He lost his ball.|He is sick.|He is hungry.",0],["공은 어디에 있었어요?","under a tree|under a bench|in a bag",1],["지호가 마지막에 한 말은?","Sorry!|Thank you!|Good night!",1]]},
-m:["How do you feel?|기분이 어때?","I am so excited!|나 엄청 신나!","Don't be sad.|슬퍼하지 마."]},
+m:["How do you feel?|기분이 어때?","I am so excited!|나 엄청 신나!","Don't be sad.|슬퍼하지 마.","Dad is very happy.|아빠는 아주 신났어.|p06"]},
 {t:"즐거운 주말",
 w:["weekend|주말|See you on the weekend.","movie|영화|Let's watch a movie.","draw|그리다|I like to draw.","music|음악|I listen to music.","game|게임, 경기|This game is fun.","trip|여행|We go on a trip."],
 s:["What do you do on the weekend?|주말에 뭐 해?","I like to draw.|나는 그림 그리는 걸 좋아해.","Let's watch a movie.|영화 보자."],
 r:{h:"A Fun Weekend",p:"It is Saturday.|Mina's family goes on a trip to the beach.|Mina swims in the sea.|Her dad takes pictures.|On Sunday, she stays home.|She draws a picture of the beach.|Then she listens to music.|What a fun weekend!",
 q:[["토요일에 어디에 가요?","the mountain|the beach|the zoo",1],["아빠는 바다에서 무엇을 해요?","swims|takes pictures|cooks",1],["일요일에 미나가 그린 것은?","the beach|her cat|a tree",0]]},
-m:["I like to draw.|나는 그림 그리는 걸 좋아해.","Let's watch a movie.|영화 보자.","We go on a trip.|우리는 여행을 가."]},
+m:["I like to draw.|나는 그림 그리는 걸 좋아해.","Let's watch a movie.|영화 보자.","We go on a trip.|우리는 여행을 가.","We go out on the weekend.|우리는 주말에 놀러 가.|p07"]},
 {t:"생일 파티",
 w:["birthday|생일|Today is my birthday.","cake|케이크|The cake is sweet.","gift|선물|This gift is for you.","party|파티|Come to my party!","candle|초|I blow out the candles.","sing|노래하다|We sing a song."],
 s:["Happy birthday to you!|생일 축하해!","How old are you now?|너 이제 몇 살이야?","Thank you for the gift.|선물 고마워."],
 r:{h:"Mina's Birthday",p:"Today is Mina's birthday.|She is eleven years old now.|Her friends come to her house.|Mom makes a big chocolate cake.|There are eleven candles on the cake.|Everyone sings a song.|Jiho gives her a red bag.|Mina is very happy.",
 q:[["미나는 이제 몇 살이에요?","ten|eleven|twelve",1],["엄마가 만든 케이크는?","a chocolate cake|a fruit cake|a cheese cake",0],["지호가 준 선물은?","a red bag|a blue pen|a book",0]]},
-m:["Today is my birthday.|오늘은 내 생일이야.","We sing a song.|우리는 노래를 불러.","This gift is for you.|이 선물은 너를 위한 거야."]},
+m:["Today is my birthday.|오늘은 내 생일이야.","We sing a song.|우리는 노래를 불러.","This gift is for you.|이 선물은 너를 위한 거야.","There is a lot of food.|음식이 아주 많아.|p10"]},
 {t:"사계절",
 w:["spring|봄|Flowers bloom in spring.","summer|여름|Summer is very hot.","fall|가을|Leaves turn red in fall.","winter|겨울|We make a snowman in winter.","season|계절|What is your favorite season?","warm|따뜻한|Spring is warm."],
 s:["What is your favorite season?|네가 제일 좋아하는 계절은 뭐야?","I like summer the best.|나는 여름이 제일 좋아.","It is cold in winter.|겨울에는 추워."],
 r:{h:"Four Seasons",p:"There are four seasons in Korea.|In spring, flowers bloom.|In summer, it is very hot.|I swim in the sea in summer.|In fall, leaves turn red and yellow.|In winter, it snows.|I make a snowman with my sister.|I like winter the best.",
 q:[["여름에 나는 무엇을 해요?","swim in the sea|make a snowman|ride a bike",0],["가을에 나뭇잎은 무슨 색이 돼요?","red and yellow|green and blue|white",0],["내가 제일 좋아하는 계절은?","spring|summer|winter",2]]},
-m:["I like summer.|나는 여름을 좋아해.","Spring is warm.|봄은 따뜻해.","It snows in winter.|겨울에는 눈이 와."]},
+m:["I like summer.|나는 여름을 좋아해.","Spring is warm.|봄은 따뜻해.","It snows in winter.|겨울에는 눈이 와.","We play under the green trees.|우리는 초록 나무 아래에서 놀아.|p03"]},
 {t:"가게에 가요",
 w:["buy|사다|I want to buy a pencil.","store|가게|The store is open.","money|돈|I have some money.","price|가격|What is the price?","cheap|(값이) 싼|This pen is cheap.","expensive|(값이) 비싼|That bag is expensive."],
 s:["How much is this?|이거 얼마예요?","I want this one, please.|이걸로 주세요.","Here you are.|여기 있어요."],
 r:{h:"At the Store",p:"I go to the store with Dad.|I want to buy a new notebook.|The pink notebook is two thousand won.|The blue notebook is five thousand won.|The blue one is expensive.|I buy the pink one.|Dad buys some milk and bread.|We go home together.",
 q:[["분홍 공책은 얼마예요?","two thousand won|five thousand won|ten thousand won",0],["나는 어떤 공책을 사요?","the pink one|the blue one|the green one",0],["아빠는 무엇을 사요?","milk and bread|apples|juice",0]]},
-m:["I want to buy a pencil.|나는 연필을 사고 싶어.","The store is open.|가게가 열려 있어.","This pen is cheap.|이 펜은 싸."]},
+m:["I want to buy a pencil.|나는 연필을 사고 싶어.","The store is open.|가게가 열려 있어.","This pen is cheap.|이 펜은 싸.","Dad wears a suit and tie.|아빠는 정장에 넥타이를 했어.|p10"]},
 {t:"나의 취미",
 w:["hobby|취미|My hobby is drawing.","draw|그리다|I draw a cat.","read|읽다|I read books at night.","dance|춤추다|We dance to music.","game|게임, 놀이|Let's play a game.","fun|재미있는|Swimming is fun."],
 s:["What is your hobby?|네 취미는 뭐야?","My hobby is drawing.|내 취미는 그림 그리기야.","Let's do it together!|같이 하자!"],
 r:{h:"My Hobby",p:"My name is Sora.|My hobby is drawing.|I draw every day after school.|I like to draw cats and flowers.|My brother likes games.|He plays games on Saturday.|Sometimes we draw together.|It is so much fun.",
 q:[["소라의 취미는?","drawing|dancing|reading",0],["소라는 무엇을 그리는 걸 좋아해요?","cats and flowers|cars and trains|houses",0],["소라의 남자 형제는 언제 게임을 해요?","on Monday|on Saturday|every day",1]]},
-m:["My hobby is drawing.|내 취미는 그림 그리기야.","I read books at night.|나는 밤에 책을 읽어.","Swimming is fun.|수영은 재미있어."]},
+m:["My hobby is drawing.|내 취미는 그림 그리기야.","I read books at night.|나는 밤에 책을 읽어.","Swimming is fun.|수영은 재미있어.","Mom and Dad walk like models.|엄마 아빠는 모델처럼 걸어.|p08"]},
 {t:"나의 꿈",
 w:["dream|꿈|My dream is big.","teacher|선생님|My teacher is kind.","doctor|의사|The doctor helps sick people.","cook|요리사, 요리하다|He is a great cook.","want|원하다|I want to be a singer.","help|돕다|I help my mom."],
 s:["What do you want to be?|너는 뭐가 되고 싶어?","I want to be a doctor.|나는 의사가 되고 싶어.","I want to help people.|나는 사람들을 돕고 싶어."],
 r:{h:"My Dream",p:"What do I want to be?|I want to be a cook.|I like to make food.|On Sunday, I cook with Mom.|We make pancakes and soup.|My family loves my food.|I want to cook for many people.|That is my dream.",
 q:[["나는 무엇이 되고 싶어요?","a doctor|a cook|a teacher",1],["일요일에 누구와 요리해요?","Mom|Dad|my friend",0],["무엇을 만들어요?","pancakes and soup|pizza and juice|cake and milk",0]]},
-m:["I want to be a teacher.|나는 선생님이 되고 싶어.","I help my mom.|나는 엄마를 도와.","My dream is big.|내 꿈은 커."]},
+m:["I want to be a teacher.|나는 선생님이 되고 싶어.","I help my mom.|나는 엄마를 도와.","My dream is big.|내 꿈은 커.","Mom looks like a queen.|엄마는 여왕 같아.|p09"]},
 {t:"기차 여행",
 w:["trip|여행|We go on a trip.","train|기차|We take a train.","beach|바닷가|The beach is beautiful.","pack|(짐을) 싸다|I pack my bag.","photo|사진|Let's take a photo.","map|지도|Look at the map."],
 s:["Where are you going?|너 어디 가?","We are going to Busan.|우리는 부산에 가.","Let's take a photo!|사진 찍자!"],
 r:{h:"A Trip to Busan",p:"My family goes on a trip.|We take a train to Busan.|The train is very fast.|We go to the beach.|The sea is blue and beautiful.|I find a little crab.|We take many photos.|It is the best trip!",
 q:[["우리 가족은 무엇을 타고 부산에 가요?","a bus|a train|a plane",1],["바닷가에서 나는 무엇을 찾아요?","a little crab|a fish|a shell",0],["바다는 어때요?","blue and beautiful|cold and dark|small",0]]},
-m:["We take a train.|우리는 기차를 타.","Let's take a photo.|사진 찍자.","I pack my bag.|나는 가방을 싸."]}
+m:["We take a train.|우리는 기차를 타.","Let's take a photo.|사진 찍자.","I pack my bag.|나는 가방을 싸.","Let's travel back in time!|과거로 여행을 떠나자!|p05"]}
 ];
 
 const IC={
@@ -321,7 +324,7 @@ const CK_YES='<svg class="y" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" 
 const STAR='<svg viewBox="0 0 72 72"><path d="M36 6l8.8 18.6 20.2 2.6-14.8 14 3.8 20L36 51.4 18 61.2l3.8-20L7 27.2l20.2-2.6z" fill="#ffd23f" stroke="#f08a00" stroke-width="3" stroke-linejoin="round"/><circle cx="29" cy="34" r="3" fill="#1d1b33"/><circle cx="43" cy="34" r="3" fill="#1d1b33"/><path d="M29 42q7 6 14 0" fill="none" stroke="#1d1b33" stroke-width="3" stroke-linecap="round"/></svg>';
 IC.v='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M26 4.5v6.5h-6.5"/></svg>';
 const ORDER=["v","w","s","r","m"];
-const STEPS={v:["복습하기","지난 단어와 틀린 것 다시 떠올리기"],w:["단어 카드","새 단어 6개 뒤집어 보기"],s:["듣고 따라하기","문장 3개, 세 번씩 따라 말하기"],r:["읽기","짧은 이야기와 문제 3개"],m:["문장 만들기","단어 블록 순서 맞추기 3개"]};
+const STEPS={v:["복습하기","지난 단어와 틀린 것 다시 떠올리기"],w:["단어 카드","새 단어 6개 뒤집어 보기"],s:["듣고 따라하기","문장 3개, 세 번씩 따라 말하기"],r:["읽기","짧은 이야기와 문제 3개"],m:["문장 만들기","단어 블록 순서 맞추기 3개, 가족 사진 문제 1개"]};
 const NAME={v:"복습하기",w:"단어 카드",s:"듣고 따라하기",r:"읽기",m:"문장 만들기",p:"복습 연습"};
 const AREA={v:"기억하기",w:"단어 뜻",s:"발음",r:"읽기",m:"문장 순서"};
 const CLS={v:"cv",w:"c0",s:"c1",r:"c2",m:"c3"};
@@ -531,6 +534,7 @@ function toc(){
 <div class="box plan"><b>소글리쉬 공부 계획</b><ul>
 <li>월요일부터 금요일까지 하루에 한 수업, 주말은 쉬어요.</li>
 <li>한 수업은 복습하기, 단어 카드, 듣고 따라하기, 읽기, 문장 만들기 순서예요.</li>
+<li>문장 만들기 마지막 문제는 우리 가족 사진을 보고 풀어요.</li>
 <li>4주(20일)에 한 바퀴를 돌고, 다 끝나면 처음부터 다시 해요.</li>
 <li>틀린 것은 모아 두었다가 복습하기에서 다시 나와요.</li>
 <li>토요일에는 한 주 출석과 점수를 카카오톡으로 아빠에게 보내요.</li></ul>
@@ -753,12 +757,13 @@ ${r.q.map((q,i)=>{const o=q[1].split("|");return `<div class="q"><h3>${i+1}. ${e
 function shuffle(n){const a=[...Array(n).keys()];if(n<2)return a;let t=0;do{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}t++}while(a.every((v,i)=>v===i)&&t<20);return a}
 function setupMake(){const en=L().m[pos].split("|")[0];sub={order:shuffle(en.split(" ").length),pick:[],res:""}}
 function make(){
-  const list=L().m,[en,ko]=list[pos].split("|"),wd=en.split(" ");
+  const list=L().m,[en,ko,ph]=list[pos].split("|"),wd=en.split(" ");
   if(!sub.order)setupMake();
   const left=sub.order.filter(i=>!sub.pick.includes(i)),done=sub.res==="ok";
   const slip=()=>{if(!run.mk[pos]){run.mk[pos]=1;miss("make",en,ko)}};
   app.innerHTML=`<div class="wrap">${head(NAME.m,`${pos+1} / ${list.length}`)}
-<div class="prompt"><small>이 뜻이 되도록 영어 단어를 순서대로 눌러요</small><b>${esc(ko)}</b></div>
+${ph?`<figure class="pic"><img src="photos/${ph}.jpg" alt="우리 가족 사진" decoding="async"><figcaption>사진 문제</figcaption></figure>`:""}
+<div class="prompt"><small>${ph?"사진을 보고, 이 뜻이 되도록 영어 단어를 순서대로 눌러요":"이 뜻이 되도록 영어 단어를 순서대로 눌러요"}</small><b>${esc(ko)}</b></div>
 <div class="slot ${sub.res}" id="slot">${sub.pick.length?sub.pick.map(i=>`<button class="tile" data-back="${i}" ${done?"disabled":""}>${esc(wd[i])}</button>`).join(""):'<span class="ph">여기에 단어가 들어와요</span>'}</div>
 <p class="msg ${sub.res}" style="text-align:center">${done?"딩동댕! 정답이에요.":sub.res==="no"?"순서가 조금 달라요. 단어를 눌러서 빼고 다시 해 봐요.":""}</p>
 <div class="pool">${left.map(i=>`<button class="tile" data-add="${i}">${esc(wd[i])}</button>`).join("")}</div>
