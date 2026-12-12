@@ -1,5 +1,5 @@
-const C = "soglish-v1";
-const FILES = ["./", "./index.html", "./sodam.jpg", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const C = "soglish-v2";
+const FILES = ["./", "./index.html", "./sodam.jpg", "./config.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(FILES)));
   self.skipWaiting();
