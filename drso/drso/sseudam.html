@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>쓰담</title>
+<meta name="theme-color" content="#ffd9e5">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fa;--card:#fff;--line:#ffd0e0;--ink:#3b2b33;--mut:#8b7680;--coral:#ff7a9c;--ok:#4FA87C}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+h1{font-family:Jua,sans-serif;font-size:28px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:14px;margin:0 0 14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:14px}
+.tag{display:inline-block;font-family:Jua,sans-serif;font-size:14px;background:var(--coral);color:#fff;border-radius:999px;padding:4px 14px;margin-bottom:10px}
+.q{font-family:Jua,sans-serif;font-size:20px;line-height:1.5;margin:0 0 8px}
+.rule{font-size:14px;line-height:1.9;color:var(--mut);margin:6px 0 0}
+.rule b{color:var(--coral);font-weight:500}
+img.ph{width:100%;border-radius:16px;margin:10px 0 4px;display:block}
+.quote{background:#fff2f6;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:10px 12px;font-size:15px;line-height:1.8;margin:10px 0 0}
+textarea{width:100%;height:150px;border:2px solid var(--line);border-radius:16px;padding:12px;font-family:"Noto Sans KR",sans-serif;font-size:16px;line-height:1.8;margin-top:12px;background:var(--card);color:var(--ink)}
+.cnt{text-align:right;font-size:13px;color:var(--mut);margin-top:4px}
+.btn{font-family:Jua,sans-serif;font-size:19px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:13px 16px;cursor:pointer;width:100%;min-height:54px;margin-top:10px}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.msg{font-size:15px;line-height:1.7;margin-top:10px;padding:10px 12px;border-radius:12px}
+.msg.no{background:#fff0f3;color:#b4435f}
+.msg.yes{background:#eaf6f0;color:var(--ok)}
+.done{text-align:center;padding:14px 0}
+.done .e{font-size:52px}
+.done .t{font-family:Jua,sans-serif;font-size:23px;margin-top:8px}
+.item{border-bottom:1px dashed var(--line);padding:12px 0}
+.item h3{font-family:Jua,sans-serif;font-size:16px;margin:0 0 4px;font-weight:400}
+.item p{margin:0;font-size:15px;line-height:1.8;white-space:pre-wrap}
+.item small{color:var(--mut);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const PREVIEW = /[?&#]all\b/.test(location.search + location.hash);   // ?all → 아빠 미리보기
+const KEY = PREVIEW ? "sseudam-preview" : "sseudam-v1";
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const todayKey = () => keyOf(new Date());
+const $ = id => document.getElementById(id);
+
+let S = { entries: [] };
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; } S.entries = S.entries || []; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// ───── 글감 ─────
+const BAN = ["재밌었다", "재미있었다", "재밌다", "좋았다", "좋다", "맛있었다", "맛있다", "신났다", "행복했다"];
+const STARTS = [
+  "교실 문을 열었는데, 아무도 없었다.",
+  "가방을 열어 보니 내 것이 아니었다.",
+  "그날 아침, 우리 집 베란다에 모르는 고양이가 앉아 있었다.",
+  "엘리베이터가 7층에서 멈춰 섰다.",
+  "책상 서랍에서 낡은 편지 한 장이 나왔다.",
+  "학교 가는 길에 똑같은 간판을 두 번 봤다.",
+  "할머니가 '이건 비밀이야' 하고 상자를 주셨다.",
+  "우산을 폈는데 안에서 쪽지가 떨어졌다."
+];
+const VAGUE = [
+  { w: "좋다", s: "오늘은 날씨가 좋다." },
+  { w: "많다", s: "운동장에 사람이 많다." },
+  { w: "크다", s: "우리 학교 운동장은 크다." },
+  { w: "예쁘다", s: "언니 머리핀이 예쁘다." },
+  { w: "힘들다", s: "체육 시간이 힘들다." }
+];
+const JOINS = [
+  ["비가 왔다.", "그래서 운동장에 못 나갔다."],
+  ["동생이 울었다.", "그래서 내가 사탕을 줬다."],
+  ["늦잠을 잤다.", "그래서 아침을 못 먹었다."],
+  ["친구가 이사를 간다.", "그래서 어제 같이 사진을 찍었다."]
+];
+const SPLIT_SAMPLE = "오늘 학교에서 친구랑 놀다가 넘어졌는데 무릎이 까져서 보건실에 갔는데 선생님이 약을 발라주셔서 괜찮아졌다.";
+
+// ───── 오늘의 미션 고르기 ─────
+function sentences(t) { return t.split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 1); }
+function hash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function photoFor(seed) { return "p" + pad((hash(seed) % 10) + 1); }
+function weekNo() { const d = new Date(2026, 11, 14), t = new Date(); return Math.floor((t - d) / 6048e5); }
+function thisWeekCount() {
+  const t = new Date(), g = t.getDay(), mon = new Date(t); mon.setDate(t.getDate() - (g === 0 ? 6 : g - 1));
+  return S.entries.filter(e => new Date(e.d.replace(/-/g, "/")) >= new Date(keyOf(mon).replace(/-/g, "/"))).length;
+}
+function avgRecent() {
+  const v = S.entries.slice(-3).filter(e => e.s).map(e => e.s);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+}
+function longestSentence() {
+  const all = S.entries.slice().reverse();
+  for (const e of all) { const ss = sentences(e.t).sort((a, b) => b.length - a.length); if (ss[0] && ss[0].length > 18) return ss[0]; }
+  return null;
+}
+
+function mission() {
+  const day = new Date().getDay(), seed = todayKey();
+  const force = (location.search + location.hash).match(/[?&#]m=([a-z]+)/);
+  if (PREVIEW && force) {
+    const k2 = force[1], d2 = { k: k2, seed, photo: photoFor(seed), start: STARTS[0], vague: VAGUE[0], join: JOINS[0], src: longestSentence() || SPLIT_SAMPLE };
+    if (k2 === "fix") return { k: "fix", past: S.entries.filter(e => e.k !== "fix").slice(-5) };
+    return d2;
+  }
+  if (day === 0) return { k: "rest" };
+  if (day === 6 && S.entries.length) {
+    const past = S.entries.filter(e => e.k !== "fix").slice(-5);
+    return { k: "fix", past };
+  }
+  const kinds = ["photo", "noemo", "cont", "split", "word", "join"];
+  const LIGHT = ["word", "join", "split"];
+  let k = kinds[(weekNo() * 5 + (day === 0 ? 0 : day - 1)) % kinds.length];
+  if (avgRecent() > 420) k = LIGHT[(weekNo() + day) % LIGHT.length];   // 너무 오래 걸리면 가벼운 날로
+  if (k === "split" && !longestSentence() && S.entries.length === 0) k = "photo";
+  const d = { k, seed };
+  if (k === "photo" || k === "noemo") d.photo = photoFor(seed);
+  if (k === "cont") d.start = STARTS[hash(seed) % STARTS.length];
+  if (k === "word") d.vague = VAGUE[hash(seed) % VAGUE.length];
+  if (k === "join") d.join = JOINS[hash(seed) % JOINS.length];
+  if (k === "split") d.src = longestSentence() || SPLIT_SAMPLE;
+  return d;
+}
+
+const TITLE = {
+  photo: "목격자 진술", noemo: "금지어 지뢰밭", cont: "다음 화는 내가",
+  split: "문장 싹둑", word: "단어 바꿔치기", join: "문장 합체", fix: "한 문장 키우기", rest: "쉬는 날"
+};
+
+function prompt(m) {
+  if (m.k === "photo") return `<p class="q">너만 본 장면이야. 못 본 사람한테 진술해 줘.</p>
+<p class="rule">세 문장으로. 탐정은 꼼꼼해야 하니까 <b>색깔 하나</b>, <b>소리 하나</b>, <b>움직이는 것 하나</b>는 꼭 넣어야 해.</p>
+<img class="ph" src="../photos/${m.photo}.jpg" alt="사진">`;
+  if (m.k === "noemo") return `<p class="q">이 사진을 찍은 날 이야기를 써 줘.</p>
+<p class="rule">바닥에 지뢰가 깔려 있어 💣<br><b>재밌었다 · 좋았다 · 맛있었다 · 신났다 · 행복했다</b> — 밟으면 터져!<br>대신 뭘 보고 뭘 듣고 뭘 했는지로 피해 가 봐.</p>
+<img class="ph" src="../photos/${m.photo}.jpg" alt="사진">`;
+  if (m.k === "cont") return `<p class="q">다음 화는 네가 써 줘.</p>
+<div class="quote">${m.start}</div>
+<p class="rule">네 문장 넘게 이어서. 어떻게 끝나든 네 마음이야!</p>`;
+  if (m.k === "split") return `<p class="q">이 문장, 너무 길어졌어. 싹둑 잘라 줘.</p>
+<div class="quote">${m.src}</div>
+<p class="rule">뜻은 그대로 두고 <b>마침표를 세 번</b> 찍으면 돼. ✂️</p>`;
+  if (m.k === "word") return `<p class="q">"${m.vague.w}"를 몰래 바꿔치기해 줘.</p>
+<div class="quote">${m.vague.s}</div>
+<p class="rule">아무도 눈치 못 채게, 뜻은 그대로. <b>"${m.vague.w}"는 쓰면 안 돼!</b></p>`;
+  if (m.k === "join") return `<p class="q">두 문장을 하나로 합체!</p>
+<div class="quote">${m.join[0]}<br>${m.join[1]}</div>
+<p class="rule">합체했으면 마침표는 <b>한 번만</b> 남아야 해.</p>`;
+  if (m.k === "fix") return `<p class="q">지난번에 쓴 글을 더 키워 보자.</p>
+<p class="rule">아래에서 글을 하나 고르고, <b>한 문장만</b> 골라서 더 크게 키워 줘.<br>전부 다시 쓸 필요 없어!</p>
+<div id="pick">${m.past.map((e, i) => `<button class="btn" data-p="${i}" style="font-size:15px;min-height:auto;padding:10px 12px;text-align:left">${e.d} · ${TITLE[e.k]}<br><small style="color:var(--mut)">${e.t.slice(0, 40)}…</small></button>`).join("")}</div>
+<div id="picked"></div>`;
+  return "";
+}
+
+// ───── 자동 채점 ─────
+function check(m, t) {
+  const n = t.replace(/\s/g, "").length, ss = sentences(t);
+  const R = relaxed ? 1 : 0;                       // 세 번 막히면 기준을 한 칸 낮춘다
+  if (n < (R ? 6 : 10)) return "조금만 더 써 볼까? 아직 너무 짧아.";
+  if (m.k === "photo") {
+    if (ss.length < 3 - R) return `문장이 ${ss.length}개야. ${3 - R}문장은 써야 해. 마침표로 나눠 줘!`;
+    return null;
+  }
+  if (m.k === "noemo") {
+    const hit = BAN.find(b => t.includes(b));
+    if (hit) return `💥 "${hit}" 지뢰를 밟았어! 그 대신 뭘 보고 뭘 들었는지 써 봐.`;
+    if (n < (R ? 25 : 40)) return "조금만 더 자세히 써 줘.";
+    return null;
+  }
+  if (m.k === "cont") {
+    if (ss.length < 4 - R) return `문장이 ${ss.length}개야. ${4 - R}문장 넘게 써 줘!`;
+    return null;
+  }
+  if (m.k === "split") {
+    if (ss.length < 3 - R) return `아직 ${ss.length}개야. ${3 - R}문장으로 나눠 줘.`;
+    if (ss.some(s => s.length > 40)) return "아직 한 문장이 너무 길어. 더 잘라 봐!";
+    return null;
+  }
+  if (m.k === "word") {
+    if (t.includes(m.vague.w)) return `"${m.vague.w}"가 아직 남아 있어. 들키겠어!`;
+    return null;
+  }
+  if (m.k === "join") {
+    if (ss.length !== 1) return `아직 ${ss.length}개야. 합체하려면 마침표가 하나만 남아야 해!`;
+    return null;
+  }
+  if (m.k === "fix") {
+    if (!cur.base) return "먼저 고칠 글을 골라 줘!";
+    const was = cur.base.t.replace(/\s/g, "").length;
+    if (n <= was) return "아직 전이랑 비슷해. 한 문장을 더 크게 키워 봐!";
+    return null;
+  }
+  return null;
+}
+
+let cur = null, t0 = 0, tries = 0, relaxed = false;
+
+function render() {
+  const m = cur.m, todayDone = S.entries.some(e => e.d === todayKey());
+  if (m.k === "rest" && !cur.force) {
+    $("app").innerHTML = `<h1>쓰담</h1><p class="sub">소담이의 글쓰기</p>
+<div class="box done"><div class="e">🛌</div><div class="t">일요일은 쉬는 날!</div>
+<p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 썼어. 내일 또 만나자.</p></div>
+<button class="btn" id="more">그래도 쓸래</button>
+<button class="btn" id="list">📖 내 글 모음</button>
+<button class="btn pri" id="home">닥터 소로 돌아가기</button>`;
+    $("more").onclick = () => { cur = { m: Object.assign(mission(), { k: "photo", photo: photoFor(todayKey()) }), force: true }; render(); };
+    $("list").onclick = showList;
+    $("home").onclick = () => location.href = "./";
+    return;
+  }
+  if (todayDone && !cur.force) {
+    $("app").innerHTML = `<h1>쓰담</h1><p class="sub">소담이의 글쓰기</p>
+<div class="box done"><div class="e">✏️</div><div class="t">오늘 몫은 다 썼어!</div>
+<p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 썼어. 평일 5일이면 완주야.</p></div>
+<button class="btn" id="more">그래도 하나 더 쓸래</button>
+<button class="btn" id="list">📖 내 글 모음</button>
+<button class="btn pri" id="home">닥터 소로 돌아가기</button>`;
+    $("more").onclick = () => { cur.force = true; render(); };
+    $("list").onclick = showList;
+    $("home").onclick = () => location.href = "./";
+    return;
+  }
+  $("app").innerHTML = `<h1>쓰담</h1><p class="sub">오늘은 ${TITLE[m.k]}</p>
+${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="rule">여기서 쓴 글은 소담이 기록과 따로 저장돼요.</p></div>` : ""}
+<div class="box"><span class="tag">${TITLE[m.k]}</span>${prompt(m)}</div>
+<textarea id="t" placeholder="여기에 써 보자"></textarea>
+<div class="cnt" id="c">0자</div>
+<div id="msg"></div>
+<button class="btn pri" id="ok">다 썼어!</button>
+<button class="btn" id="list">📖 내 글 모음</button>
+<button class="btn" id="home">닥터 소로 돌아가기</button>`;
+  t0 = Date.now(); tries = 0; relaxed = false;
+  const t = $("t");
+  t.oninput = () => { $("c").textContent = t.value.replace(/\s/g, "").length + "자"; };
+  $("ok").onclick = () => {
+    let err = check(m, t.value);
+    if (err) {
+      tries++;
+      if (tries >= 3 && !relaxed) {
+        relaxed = true;
+        err = check(m, t.value);
+        if (!err) { $("msg").innerHTML = `<div class="msg yes">오늘은 좀 어렵네. 기준을 조금 낮췄어 — 이 정도면 통과!</div>`; }
+        else { $("msg").innerHTML = `<div class="msg no">${err}<br><b>기준을 조금 낮췄어.</b> 한 번만 더 해 보자!</div>`; return; }
+      } else { $("msg").innerHTML = `<div class="msg no">${err}</div>`; return; }
+    } else { $("msg").innerHTML = ""; }
+    S.entries.push({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries });
+    save();
+    $("app").innerHTML = `<h1>쓰담</h1>
+<div class="box done"><div class="e">🎉</div><div class="t">잘 썼어!</div>
+${relaxed ? `<p class="rule" style="text-align:center">오늘은 좀 어려웠지? 기준을 조금 낮춰 줬어.</p>` : ""}
+<p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 · 평일 5일이면 완주</p></div>
+<button class="btn" id="list">📖 내 글 모음</button>
+<button class="btn pri" id="home">닥터 소로 돌아가기</button>`;
+    $("list").onclick = showList;
+    $("home").onclick = () => location.href = "./";
+  };
+  $("list").onclick = showList;
+  $("home").onclick = () => location.href = "./";
+  if (m.k === "fix") {
+    document.querySelectorAll("#pick button").forEach(b => b.onclick = () => {
+      cur.base = m.past[+b.dataset.p];
+      $("picked").innerHTML = `<div class="quote">${cur.base.t}</div><p class="rule">이 글에서 <b>한 문장</b>을 골라 더 크게 키워서, 글 전체를 다시 써 줘.</p>`;
+      $("t").value = cur.base.t;
+      $("c").textContent = cur.base.t.replace(/\s/g, "").length + "자";
+    });
+  }
+}
+
+function showList() {
+  const list = S.entries.slice().reverse();
+  $("app").innerHTML = `<h1>내 글 모음</h1><p class="sub">${list.length}편</p>
+<div class="box">${list.length ? list.map(e => `<div class="item"><h3>${TITLE[e.k] || e.k}</h3><small>${e.d}</small><p>${e.t.replace(/</g, "&lt;")}</p></div>`).join("") : '<p class="rule" style="text-align:center">아직 쓴 글이 없어.</p>'}</div>
+<button class="btn pri" id="back">돌아가기</button>`;
+  $("back").onclick = () => { cur = { m: mission() }; render(); };
+}
+
+load();
+cur = { m: mission() };
+render();
+</script>
+</body>
+</html>

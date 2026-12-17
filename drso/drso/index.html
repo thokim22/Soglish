@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>닥터 소</title>
+<meta name="description" content="소담이의 공부 기지">
+<meta name="theme-color" content="#ffd9e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7fa;--card:#fff;--line:#ffd0e0;--ink:#3b2b33;--mut:#8b7680;--coral:#ff7a9c;--gold:#e8b93b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:460px;margin:0 auto;padding:16px 16px 40px}
+.jua{font-family:Jua,"Noto Sans KR",sans-serif}
+h1{font-family:Jua,sans-serif;font-size:30px;margin:6px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mut);font-size:15px;margin:0 0 14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:14px}
+.btn{font-family:Jua,sans-serif;font-size:19px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:13px 16px;cursor:pointer;width:100%;min-height:54px}
+.btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.sm{font-size:16px;min-height:44px;padding:9px 14px}
+.btn:disabled{opacity:.45}
+.hero svg{display:block;margin:0 auto}
+.hero{text-align:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:10px 10px 4px;margin-top:12px;cursor:pointer}
+.rank{display:inline-block;font-family:Jua,sans-serif;font-size:18px;background:var(--coral);color:#fff;border-radius:999px;padding:5px 18px;margin:4px 0 10px}
+.tap{font-size:13px;color:var(--mut);margin:0 0 10px}
+.meter{height:20px;border-radius:999px;background:#ffeef4;overflow:hidden;display:flex;gap:3px;padding:3px}
+.meter b{flex:1;border-radius:999px;background:#ffdfe9;transition:background .4s}
+.meter b.on{background:var(--coral)}
+.lab{display:flex;justify-content:space-between;font-size:15px;margin-bottom:7px}
+.lab span:last-child{font-family:Jua,sans-serif;color:var(--coral)}
+.parts{display:grid;gap:10px;margin-top:14px}
+.part{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;text-align:left}
+.part i{font-style:normal;font-size:26px}
+.part em{font-style:normal;display:block;font-size:13px;color:var(--mut);font-family:"Noto Sans KR",sans-serif}
+.ok{color:var(--coral);font-family:Jua,sans-serif;font-size:15px}
+.ov{position:fixed;inset:0;background:rgba(59,43,51,.45);display:flex;align-items:flex-start;justify-content:center;padding:28px 14px 40px;overflow:auto;z-index:9}
+.sheet{background:var(--card);border-radius:26px;padding:20px;width:100%;max-width:400px}
+.sheet h2{font-family:Jua,sans-serif;font-size:24px;margin:0 0 14px;text-align:center}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:16px}
+.kv b{font-family:Jua,sans-serif;color:var(--coral);font-weight:400}
+.rule{font-size:15px;line-height:1.9;margin:14px 0 0;padding-left:4px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.it{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-size:13px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;color:var(--ink);min-height:48px}
+.it.on{border-color:var(--coral);background:#fff0f5}
+.it.lock{opacity:.4}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tabs button{flex:0 0 auto;padding:7px 13px}
+.make{text-align:center}
+.make h2{margin-bottom:4px}
+.make p.q{font-family:Jua,sans-serif;font-size:17px;margin:14px 0 6px}
+.sw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sw button{width:38px;height:38px;border-radius:50%;border:3px solid var(--line);cursor:pointer}
+.sw button.on{border-color:var(--coral)}
+.tabs button{border:2px solid var(--line);background:var(--card);border-radius:999px;font-family:Jua,sans-serif;font-size:15px;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--coral);border-color:var(--coral);color:#fff}
+.cp{text-align:center;padding:14px 0}
+.cp .e{font-size:50px}
+.cp .t{font-family:Jua,sans-serif;font-size:23px;margin-top:8px}
+textarea{width:100%;height:170px;border:2px solid var(--line);border-radius:14px;padding:10px;font-family:"Noto Sans KR",sans-serif;font-size:13px;line-height:1.6}
+.note{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="core.js"></script>
+<script src="char.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let view = "home", wslot = "hair", coupon = null, rerolled = false;
+
+function boot() {
+  load(); syncWeeks();
+  if (!S.made) { makeScreen(); return; }
+  const hit = luckyCheck();
+  render();
+  if (hit) open("lucky");
+}
+
+function makeScreen() {
+  const steps = [
+    { k: "hair", q: "머리 모양을 골라 봐" },
+    { k: "hcol", q: "머리색은?", sw: true },
+    { k: "skin", q: "피부톤은?", sw: true },
+    { k: "top", q: "오늘 입을 옷은?" },
+    { k: "bot", q: "아래는?" }
+  ];
+  $("app").innerHTML = `
+<h1>너를 만들어 봐</h1>
+<p class="sub">닥터 소는 소담이야. 공부할수록 꾸밀 게 늘어나!</p>
+${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="note">여기서 한 건 소담이 기록과 따로 저장돼요.</p></div>` : ""}
+<div class="box make">
+  <div id="prev">${drawChar(S.outfit, 190)}</div>
+  ${steps.map(st => {
+    const list = WARDROBE[st.k].filter(i => i.rank === 0);
+    const cur = S.outfit[st.k] || DEFAULT_LOOK[st.k];
+    if (st.sw) return `<p class="q">${st.q}</p><div class="sw" data-k="${st.k}">${list.map(i => `<button data-i="${i.id}" class="${cur === i.id ? "on" : ""}" style="background:${i.c}" aria-label="${i.name}"></button>`).join("")}</div>`;
+    return `<p class="q">${st.q}</p><div class="grid" data-k="${st.k}">${list.map(i => `<button class="it ${cur === i.id ? "on" : ""}" data-i="${i.id}">${i.name}</button>`).join("")}</div>`;
+  }).join("")}
+</div>
+<button class="btn pri" style="margin-top:14px" id="done">이게 나야!</button>`;
+  document.querySelectorAll("[data-k] button").forEach(b => b.onclick = () => {
+    S.outfit[b.parentNode.dataset.k] = b.dataset.i; save(); makeScreen();
+  });
+  $("done").onclick = () => { S.made = true; save(); boot(); };
+}
+
+function render() {
+  const w = thisWeek(), q = qzStats(), nx = nextRank();
+  $("app").innerHTML = `
+<h1>닥터 소</h1>
+<p class="sub">소담이의 공부 기지</p>
+${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="note">여기서 한 건 소담이 기록과 따로 저장돼요.</p></div>` : ""}
+
+<div class="hero" id="hero">
+  <div class="rank">${rankName()}</div>
+  ${drawChar(S.outfit, 180)}
+  <p class="tap">닥터 소를 누르면 수첩이 열려요</p>
+</div>
+
+<div class="box">
+  <div class="lab"><span>소글리쉬</span><span>${w.count} / 5</span></div>
+  <div class="meter">${w.marks.map(m => `<b class="${m ? "on" : ""}"></b>`).join("")}</div>
+  <div class="lab" style="margin-top:12px"><span>쓰담</span><span>${w.sd} / 5</span></div>
+  <div class="meter">${w.sdm.map(m => `<b class="${m ? "on" : ""}"></b>`).join("")}</div>
+  <div class="lab" style="margin-top:12px"><span>퀴즈퀴즈</span><span>${w.qz} / 5</span></div>
+  <div class="meter">${w.qzm.map(m => `<b class="${m ? "on" : ""}"></b>`).join("")}</div>
+  <p class="note">${w.done ? "이번 주 완주! 쿠폰을 뽑을 수 있어요." : "세 줄이 다 차면 이번 주 완주야."}</p>
+  ${canPass() ? `<button class="btn sm" style="margin-top:10px" id="bPass">🛌 오늘은 쉬어갈래 (주 1번)</button>` : (w.passUsed ? `<p class="note" style="text-align:center">이번 주 쉬어가기는 썼어</p>` : "")}
+</div>
+
+${couponsOwed() ? `<button class="btn pri" style="margin-top:12px" id="bCoupon">🎟️ 쿠폰 뽑기 (${couponsOwed()}장)</button>` : ""}
+${certsOwed() ? `<button class="btn pri" style="margin-top:10px;background:var(--gold);border-color:var(--gold)" id="bCert">🏅 개근 상장 받기</button>` : ""}
+${luckyPending() ? `<button class="btn pri" style="margin-top:10px" id="bLucky">🎉 당첨 확인하기</button>` : ""}
+
+<div class="parts">
+  <button class="btn part" id="pEn"><i>📘</i><span>소글리쉬<em>매일 영어</em></span><span class="ok">${enDoneToday() ? "오늘 끝!" : ""}</span></button>
+  <button class="btn part" id="pQz"><i>🔍</i><span>퀴즈퀴즈<em>사건 ${q.total}건 해결 · 평일 매일</em></span><span class="ok">${q.today ? "오늘 " + q.today + "건" : ""}</span></button>
+  <button class="btn part" id="pSd"><i>✏️</i><span>쓰담<em>글쓰기 · 평일 매일</em></span><span class="ok">${sdDoneToday() ? "오늘 끝!" : ""}</span></button>
+</div>
+
+<button class="btn sm" style="margin-top:14px" id="bWard">👕 옷장 열기</button>
+<button class="btn sm" style="margin-top:8px" id="bRep">📋 아빠에게 보낼 리포트</button>
+<p class="note" style="text-align:center">${nx ? `다음 등급 <b>${nx.name}</b>까지 완주 ${nx.left}번 · 상장까지 ${certsOwed() ? "지금!" : weeksToCert() + "주"}` : "최고 등급이야! 시즌 2를 기다려 줘"}</p>
+`;
+  $("hero").onclick = () => open("note");
+  $("pEn").onclick = () => location.href = "../";
+  $("pQz").onclick = () => location.href = "../quizquiz/";
+  $("pSd").onclick = () => location.href = "sseudam.html";
+  $("bWard").onclick = () => open("ward");
+  $("bRep").onclick = () => open("rep");
+  if ($("bCoupon")) $("bCoupon").onclick = () => { coupon = drawCoupon(); rerolled = false; open("coupon"); };
+  if ($("bCert")) $("bCert").onclick = () => location.href = "cert.html";
+  if ($("bLucky")) $("bLucky").onclick = () => open("lucky");
+  if ($("bPass")) $("bPass").onclick = () => { if (confirm("오늘 하루를 쉬어가고 완주는 그대로 유지할까? 이번 주에 한 번만 쓸 수 있어.")) { usePass(); render(); } };
+}
+
+function open(kind) {
+  const d = document.createElement("div");
+  d.className = "ov"; d.id = "ov";
+  d.innerHTML = `<div class="sheet">${sheet(kind)}</div>`;
+  document.body.appendChild(d);
+  wire(kind);
+}
+function close() { const o = $("ov"); if (o) o.remove(); render(); }
+
+function sheet(kind) {
+  const w = thisWeek(), nx = nextRank();
+  if (kind === "note") return `<h2>닥터 소의 수첩</h2>
+<div class="kv"><span>지금</span><b>${rankName()}</b></div>
+<div class="kv"><span>다음 등급</span><b>${nx ? "완주 " + nx.left + "번 더!" : "최고 등급"}</b></div>
+<div class="kv"><span>이번 주 소글리쉬</span><b>${w.count} / 5</b></div>
+<div class="kv"><span>이번 주 쓰담</span><b>${w.sd} / 5</b></div>
+<div class="kv"><span>이번 주 퀴즈퀴즈</span><b>${w.qz} / 5</b></div>
+<div class="kv"><span>상장까지</span><b>${certsOwed() ? "지금 받을 수 있어!" : weeksToCert() + "주"}</b></div>
+<div class="kv"><span>모은 쿠폰</span><b>${S.coupons.length}장</b></div>
+<p class="rule">· 평일마다 세 개를 다 하면 한 칸<br>· 힘든 날은 쉬어가기 (주 1번)<br>· 한 주 다 채우면 쿠폰 1장<br>· 2주마다 등급이 올라서 옷장이 열려<br>· 4주마다 상장을 받아<br>· 가끔 깜짝 당첨이 있어</p>
+<button class="btn sm" style="margin-top:14px" id="toWard">옷장 열기</button>
+<button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;
+
+  if (kind === "ward") {
+    const list = WARDROBE[wslot], ri = rankIdx();
+    return `<h2>옷장</h2>
+<div class="tabs">${SLOTS.map(s => `<button data-s="${s.key}" class="${s.key === wslot ? "on" : ""}">${s.label}</button>`).join("")}</div>
+<div style="text-align:center;margin-top:12px">${drawChar(S.outfit, 150)}</div>
+<div class="grid">${list.map(i => `<button class="it ${S.outfit[wslot] === i.id ? "on" : ""} ${i.rank > ri ? "lock" : ""}" data-i="${i.id}" ${i.rank > ri ? "disabled" : ""}>${i.name}${i.rank > ri ? "<br>🔒 " + RANKS[i.rank].n : ""}</button>`).join("")}</div>
+<p class="note">등급이 오르면 잠긴 옷이 열려요. 열린 옷은 언제든 바꿔 입을 수 있어요.</p>
+<button class="btn sm" style="margin-top:10px" id="x">닫기</button>`;
+  }
+
+  if (kind === "coupon") return `<h2>쿠폰 뽑기</h2>
+<div class="cp"><div class="e">${coupon.e}</div><div class="t">${coupon.t}</div></div>
+<button class="btn pri" id="keep">이걸로 할래!</button>
+<button class="btn sm" style="margin-top:8px" id="re" ${rerolled ? "disabled" : ""}>${rerolled ? "다시 뽑기는 한 번만" : "다시 뽑기 (1번만)"}</button>`;
+
+  if (kind === "lucky") return `<h2>🎉 당첨!</h2>
+<p style="text-align:center;font-size:17px;line-height:1.8">오늘은 이번 달 행운의 날이야.<br><b class="jua" style="font-size:22px;color:var(--coral)">아빠한테 5천원을 받으세요</b></p>
+<button class="btn pri" style="margin-top:14px" id="paid">아빠한테 받았어요</button>
+<button class="btn sm" style="margin-top:8px" id="x">나중에</button>`;
+
+  if (kind === "rep") return `<h2>주간 리포트</h2>
+<textarea id="rp" readonly>${report()}</textarea>
+<button class="btn pri" style="margin-top:10px" id="cp">복사하기</button>
+<p class="note">복사해서 아빠에게 카톡으로 보내 주세요.</p>
+<button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;
+  return "";
+}
+
+function wire(kind) {
+  const x = $("x"); if (x) x.onclick = close;
+  if (kind === "note") $("toWard").onclick = () => { close(); open("ward"); };
+  if (kind === "ward") {
+    document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { wslot = b.dataset.s; close(); open("ward"); });
+    document.querySelectorAll(".it").forEach(b => b.onclick = () => {
+      S.outfit[wslot] = b.dataset.i; save(); close(); open("ward");
+    });
+  }
+  if (kind === "coupon") {
+    $("keep").onclick = () => { keepCoupon(coupon); close(); };
+    $("re").onclick = () => { if (rerolled) return; coupon = drawCoupon(coupon.id); rerolled = true; close(); open("coupon"); };
+  }
+  if (kind === "lucky" && $("paid")) $("paid").onclick = () => { luckyPay(); close(); };
+  if (kind === "rep") $("cp").onclick = () => {
+    const t = $("rp"); t.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {});
+    $("cp").textContent = "복사했어요!";
+  };
+}
+
+boot();
+</script>
+</body>
+</html>

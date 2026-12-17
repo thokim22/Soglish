@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개근 상장 — 닥터 소</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2E2A26;--mut:#8C8276;--gold:#B8963E;--paper:#FBF8F1}
+*{box-sizing:border-box;margin:0}
+body{background:#F3EFE7;font-family:"Noto Sans KR",sans-serif;color:var(--ink)}
+.bar{max-width:1040px;margin:0 auto;padding:14px 16px;display:flex;gap:10px}
+.bar button,.bar a{flex:1;font-family:Jua,sans-serif;font-size:18px;border:1.5px solid #E0D7C7;background:#fff;color:var(--ink);border-radius:14px;padding:12px;cursor:pointer;text-align:center;text-decoration:none}
+.bar button.pri{background:var(--gold);border-color:var(--gold);color:#fff}
+.sheet{width:1040px;max-width:100%;height:736px;background:var(--paper);margin:0 auto 28px;display:flex;overflow:hidden}
+.L{flex:1;padding:74px 0 58px 78px;display:flex;flex-direction:column}
+.R{width:330px;border-left:1px solid #E8E1D3;display:flex;align-items:center;justify-content:center}
+.kick{font-size:12px;letter-spacing:5px;color:var(--gold)}
+.ttl{font-size:34px;letter-spacing:4px;margin-top:6px;font-weight:500}
+.nm{font-size:66px;margin:34px 0 0;letter-spacing:4px;line-height:1.1;font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+.sub{font-size:14px;color:var(--mut);margin-top:12px;letter-spacing:1px}
+.bd{font-size:16px;line-height:2.2;color:#4A443C;margin-top:34px;max-width:430px}
+.ft{margin-top:auto;display:flex;align-items:flex-end;gap:46px}
+.no{font-size:12px;color:var(--mut);letter-spacing:3px}
+.sign{font-size:19px;letter-spacing:3px;margin-top:16px}
+.sign u{text-decoration:none;border-bottom:1px solid var(--ink);padding:0 52px 3px;margin-left:12px}
+.seal{width:74px;height:74px;border:1.5px solid var(--gold);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold);transform:rotate(-7deg);flex:0 0 auto}
+.seal b{font-size:15px;letter-spacing:1px;font-weight:500;line-height:1.2;font-family:Jua,sans-serif}
+.seal span{font-size:9px;letter-spacing:2px;margin-top:2px}
+.fig{text-align:center}
+.fig .sh{width:118px;height:11px;border-radius:50%;background:#E8E1D3;margin:-56px auto 0}
+.empty{display:flex;align-items:center;justify-content:center;width:100%;font-size:19px;line-height:2;text-align:center;color:var(--mut)}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body{background:#fff}
+  .bar{display:none}
+  .sheet{width:297mm;height:210mm;margin:0;padding:0}
+  .L{padding:20mm 0 16mm 22mm}
+  .R{width:90mm}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← 돌아가기</a>
+  <button class="pri" onclick="window.print()">🖨️ 인쇄하기</button>
+</div>
+<div class="sheet" id="sheet"></div>
+<script src="core.js"></script>
+<script src="char.js"></script>
+<script>
+load(); syncWeeks();
+const c = certsOwed() > 0 ? issueCert() : (S.certs[S.certs.length - 1] || null);
+const el = document.getElementById("sheet");
+if (!c) {
+  el.innerHTML = '<div class="empty">아직 받은 상장이 없어요.<br>네 주를 완주하면 상장이 나와요!</div>';
+} else {
+  const [y, m, d] = c.date.split("-");
+  el.innerHTML = `
+<div class="L">
+  <div class="kick">D O C T O R &nbsp; S O</div>
+  <div class="ttl">개근상</div>
+  <div class="nm">${KID}</div>
+  <div class="sub">${c.rank} · 제 ${c.no} 호 · 네 주 완주</div>
+  <div class="bd">네 주 동안 하루도 빠짐없이 스스로 공부를 끝마쳤습니다.<br>꾸준함은 재능보다 멀리 갑니다.</div>
+  <div class="ft">
+    <div>
+      <div class="no">${y} . ${m} . ${d}</div>
+      <div class="sign">아 빠 <u></u></div>
+    </div>
+    <div class="seal"><b>닥터소</b><span>개근</span></div>
+  </div>
+</div>
+<div class="R"><div class="fig">${drawChar(Object.assign({}, c.outfit, { bg: "none" }), 250)}<div class="sh"></div></div></div>`;
+}
+</script>
+</body>
+</html>
