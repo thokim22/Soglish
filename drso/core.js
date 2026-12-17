@@ -33,7 +33,8 @@ const COUPONS = [
   { id: "snack", t: "야식 같이 먹기", e: "🍜" },
   { id: "bed", t: "아빠 침대에서 자기", e: "🛏️" },
   { id: "game", t: "원하는 게임 깔기", e: "🎮" },
-  { id: "cinema", t: "영화관에서 팝콘 먹으며 영화 보기", e: "🍿" }
+  { id: "cinema", t: "영화관에서 팝콘 먹으며 영화 보기", e: "🍿" },
+  { id: "noAngry", t: "시험 잘못 봐도 화내지 않기", e: "💯" }
 ];
 
 const pad = n => String(n).padStart(2, "0");
