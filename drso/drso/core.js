@@ -118,18 +118,21 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 
 // 이번 주 진행 (월~금)
 function passed(dateKey) { return (S.pass || []).includes(dateKey); }
+// 첫 주 특례: 12/17(목)에 시작했으니 그 주는 목·금만 하면 완주(쿠폰). 그 앞 날짜는 한 걸로 친다
+const FIRST_DAY = "2026-12-17";
+const grace = dateKey => dateKey < FIRST_DAY;
 function sdDone(dateKey) {
   const St = readJSON(SD_KEY);
   return (St.entries || []).some(e => e.d === dateKey);
 }
 function dayDone(dateKey) {
-  if (passed(dateKey)) return true;
+  if (passed(dateKey) || grace(dateKey)) return true;
   return enDone(dateKey) && sdDone(dateKey) && (qzDone(dateKey) || qzExhausted());
 }
 function thisWeek() {
   const mon = mondayOf(new Date()), days = weekDays(mon);
   const marks = days.map(enDone), sdm = sdMarks(mon), qzm = qzMarks(mon);
-  const all = days.map((d, i) => passed(d) || (marks[i] && sdm[i] && qzm[i]));
+  const all = days.map((d, i) => passed(d) || grace(d) || (marks[i] && sdm[i] && qzm[i]));
   return {
     monday: keyOf(mon), days, marks, sdm, qzm, all,
     sd: sdm.filter(Boolean).length, qz: qzm.filter(Boolean).length,
@@ -141,7 +144,7 @@ function thisWeek() {
 // 지난 주 포함 완주 판정
 function weekFull(monday) {
   const days = weekDays(monday), sdm = sdMarks(monday), qzm = qzMarks(monday);
-  return days.every((d, i) => passed(d) || (enDone(d) && sdm[i] && qzm[i]));
+  return days.every((d, i) => passed(d) || grace(d) || (enDone(d) && sdm[i] && qzm[i]));
 }
 
 // 지난 주들까지 포함해 완주 주차를 모은다
