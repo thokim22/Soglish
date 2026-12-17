@@ -40,7 +40,10 @@ textarea{width:100%;height:150px;border:2px solid var(--line);border-radius:16px
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<script src="char.js"></script>
 <script>
+const hintBox = t => `<div class="msg no" style="display:flex;gap:8px;align-items:center"><span style="flex:0 0 auto;line-height:0">${typeof mascot === "function" ? mascot(44) : ""}</span><span>${t}</span></div>`;
+const mas = (e, w) => typeof mascot === "function" ? `<div style="line-height:0">${mascot(w || 96)}</div>` : `<div class="e">${e}</div>`;
 const PREVIEW = /[?&#]all\b/.test(location.search + location.hash);   // ?all → 아빠 미리보기
 const KEY = PREVIEW ? "sseudam-preview" : "sseudam-v1";
 const pad = n => String(n).padStart(2, "0");
@@ -203,7 +206,7 @@ function render() {
   const m = cur.m, todayDone = S.entries.some(e => e.d === todayKey());
   if (m.k === "rest" && !cur.force) {
     $("app").innerHTML = `<h1>쓰담</h1><p class="sub">소담이의 글쓰기</p>
-<div class="box done"><div class="e">🛌</div><div class="t">일요일은 쉬는 날!</div>
+<div class="box done">${mas("🛌")}<div class="t">일요일은 쉬는 날!</div>
 <p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 썼어. 내일 또 만나자.</p></div>
 <button class="btn" id="more">그래도 쓸래</button>
 <button class="btn" id="list">📖 내 글 모음</button>
@@ -215,7 +218,7 @@ function render() {
   }
   if (todayDone && !cur.force) {
     $("app").innerHTML = `<h1>쓰담</h1><p class="sub">소담이의 글쓰기</p>
-<div class="box done"><div class="e">✏️</div><div class="t">오늘 몫은 다 썼어!</div>
+<div class="box done">${mas("✏️")}<div class="t">오늘 몫은 다 썼어!</div>
 <p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 썼어. 평일 5일이면 완주야.</p></div>
 <button class="btn" id="more">그래도 하나 더 쓸래</button>
 <button class="btn" id="list">📖 내 글 모음</button>
@@ -245,13 +248,13 @@ ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b
         relaxed = true;
         err = check(m, t.value);
         if (!err) { $("msg").innerHTML = `<div class="msg yes">오늘은 좀 어렵네. 기준을 조금 낮췄어 — 이 정도면 통과!</div>`; }
-        else { $("msg").innerHTML = `<div class="msg no">${err}<br><b>기준을 조금 낮췄어.</b> 한 번만 더 해 보자!</div>`; return; }
-      } else { $("msg").innerHTML = `<div class="msg no">${err}</div>`; return; }
+        else { $("msg").innerHTML = hintBox(`${err}<br><b>기준을 조금 낮췄어.</b> 한 번만 더 해 보자!`); return; }
+      } else { $("msg").innerHTML = hintBox(err); return; }
     } else { $("msg").innerHTML = ""; }
     S.entries.push({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries });
     save();
     $("app").innerHTML = `<h1>쓰담</h1>
-<div class="box done"><div class="e">🎉</div><div class="t">잘 썼어!</div>
+<div class="box done">${mas("🎉")}<div class="t">잘 썼어!</div>
 ${relaxed ? `<p class="rule" style="text-align:center">오늘은 좀 어려웠지? 기준을 조금 낮춰 줬어.</p>` : ""}
 <p class="rule" style="text-align:center">이번 주 ${thisWeekCount()}일 · 평일 5일이면 완주</p></div>
 <button class="btn" id="list">📖 내 글 모음</button>

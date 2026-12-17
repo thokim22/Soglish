@@ -211,3 +211,23 @@ ${headSvg(o.head, hc)}
 ${handSvg(o.hand)}
 </svg>`;
 }
+
+// ───── 마스코트: 예전 그림 캐릭터는 앱 곳곳에서 인사·칭찬·힌트를 맡는다 ─────
+function mascotLook() {
+  try {
+    const k = /[?&#]all\b/.test(location.search + location.hash) ? "drso-preview" : "drso-v1";
+    const d = JSON.parse(localStorage.getItem(k) || "{}");
+    return d.outfit || {};
+  } catch (e) { return {}; }
+}
+function mascot(w, look) { return drawChar(Object.assign({}, look || mascotLook(), { bg: "none" }), w); }
+// 말풍선과 함께: <div class="say">마스코트 + 말</div>
+function mascotSay(text, w) {
+  return `<div class="say"><div class="say-m">${mascot(w || 64)}</div><div class="say-b">${text}</div></div>`;
+}
+const SAY_CSS = `.say{display:flex;align-items:flex-end;gap:6px;margin-top:10px}
+.say-m{flex:0 0 auto;line-height:0}
+.say-b{position:relative;background:#fff;border:2px solid #ffd0e0;border-radius:18px;padding:10px 13px;font-family:Jua,"Noto Sans KR",sans-serif;font-size:16px;line-height:1.5;color:#3b2b33;margin-bottom:18px;text-align:left}
+.say-b:before{content:"";position:absolute;left:-9px;bottom:14px;border:8px solid transparent;border-right-color:#ffd0e0;border-left:0}
+.say-b:after{content:"";position:absolute;left:-6px;bottom:15px;border:7px solid transparent;border-right-color:#fff;border-left:0}`;
+(function () { try { const st = document.createElement("style"); st.textContent = SAY_CSS; document.head.appendChild(st); } catch (e) {} })();

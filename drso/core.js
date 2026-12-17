@@ -112,6 +112,7 @@ function load() {
   S.certs = S.certs || [];          // {no, date, rank, outfit}
   S.outfit = S.outfit || {};      // 비어 있으면 char.js의 기본 모습
   S.made = S.made || false;       // "너를 만들어 봐"를 끝냈는지
+  S.look = S.look || null;          // 사진 캐릭터 꾸미기 {pose, hat, eye, hand, bg, word, pet} — 없으면 포즈 고르기부터
   S.lucky = S.lucky || null;        // {month, day, hit, paid}
   S.pass = S.pass || [];            // 쉬어가기를 쓴 날짜 (주 1회)
   if (!S.start) S.start = todayKey();
@@ -188,9 +189,31 @@ function drawCoupon(exclude) {
 }
 function keepCoupon(c) { S.coupons.push({ id: c.id, date: todayKey() }); save(); }
 
+// ───── 상장: 상 이름과 문구는 등급·회차마다 다르다 ─────
+const CERT_PHOTOS = ["p69", "p41", "p83", "sodam", "p63", "p22"];   // certphotos/ 안 소담이 사진
+const CERT_AWARDS = {
+  "견습 탐정": [["씩씩하게 첫발 뗀 탐정상", "처음 시작한 공부를 네 주 동안 한 번도 놓지 않고 해냈기에"]],
+  "3급 탐정": [["차곡차곡 쌓아 가는 탐정상", "네 주 동안 영어, 글쓰기, 퀴즈를 매일 조금씩 쌓아 올렸기에"]],
+  "2급 탐정": [["세상에서 제일 꾸준한 탐정상", "네 주 동안 소글리쉬, 쓰담, 퀴즈퀴즈를 하루도 빠짐없이 해내며 누구보다 꾸준한 탐정임을 보여 주었기에"]],
+  "1급 탐정": [["흔들림 없는 1급 탐정상", "바쁜 날에도 흔들리지 않고 매일의 공부를 끝까지 해냈기에"]],
+  "명탐정": [["포기를 모르는 명탐정상", "어려운 사건 앞에서도 포기하지 않고 끝까지 단서를 찾아냈기에"]],
+  "전설의 명탐정": [
+    ["전설이 된 꾸준왕 명탐정상", "오랫동안 매일의 공부를 지켜 내어 닥터 소의 전설이 되었기에"],
+    ["매일 자라는 전설의 탐정상", "하루하루 쌓은 노력으로 어제보다 한 뼘 더 자랐기에"],
+    ["생각 근육 최강 명탐정상", "읽고, 쓰고, 생각하는 힘을 날마다 단단하게 키웠기에"],
+    ["단서를 놓치지 않는 명탐정상", "작은 단서 하나도 놓치지 않는 꼼꼼함을 보여 주었기에"]
+  ]
+};
+function certAward(rank, no) {
+  const list = CERT_AWARDS[rank] || CERT_AWARDS["2급 탐정"];
+  const a = list[(Math.max(1, no) - 1) % list.length];
+  return { title: a[0], why: a[1] };
+}
 function issueCert() {
-  const no = S.certs.length + 1;
-  const c = { no, date: todayKey(), rank: rankName(), outfit: Object.assign({}, S.outfit) };
+  const no = S.certs.length + 1, rank = rankName(), aw = certAward(rank, no);
+  const c = { no, date: todayKey(), rank, outfit: Object.assign({}, S.outfit),
+    look: S.look ? Object.assign({}, S.look) : null, title: aw.title, why: aw.why,
+    photo: CERT_PHOTOS[(no - 1) % CERT_PHOTOS.length] };
   S.certs.push(c); save();
   return c;
 }

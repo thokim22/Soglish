@@ -49,6 +49,7 @@ h1{font-family:Jua,sans-serif;font-size:30px;margin:6px 0 2px;text-align:center}
 .it{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-size:13px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;color:var(--ink);min-height:48px}
 .it.on{border-color:var(--coral);background:#fff0f5}
 .it.lock{opacity:.4}
+.grid.pose{grid-template-columns:repeat(2,1fr)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tabs button{flex:0 0 auto;padding:7px 13px}
 .make{text-align:center}
@@ -70,44 +71,67 @@ textarea{width:100%;height:170px;border:2px solid var(--line);border-radius:14px
 <div class="wrap" id="app"></div>
 <script src="core.js"></script>
 <script src="char.js"></script>
+<script src="look.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let view = "home", wslot = "hair", coupon = null, rerolled = false;
+let view = "home", wslot = "pose", coupon = null, rerolled = false, draft = null;
 
 function boot() {
   load(); syncWeeks();
-  if (!S.made) { makeScreen(); return; }
+  if (!S.look) { poseScreen(); return; }
   const hit = luckyCheck();
   render();
   if (hit) open("lucky");
 }
 
-function makeScreen() {
-  const steps = [
-    { k: "hair", q: "머리 모양을 골라 봐" },
-    { k: "hcol", q: "머리색은?", sw: true },
-    { k: "skin", q: "피부톤은?", sw: true },
-    { k: "top", q: "오늘 입을 옷은?" },
-    { k: "bot", q: "아래는?" }
-  ];
+function poseScreen() {
+  const ri = rankIdx();
+  if (!draft) draft = cleanLook(S.made ? lookFromOutfit(S.outfit) : DEFAULT_PHOTO_LOOK, ri);
   $("app").innerHTML = `
-<h1>너를 만들어 봐</h1>
-<p class="sub">닥터 소는 소담이야. 공부할수록 꾸밀 게 늘어나!</p>
+<h1>${S.made ? "닥터 소가 바뀌었어!" : "너를 골라 봐"}</h1>
+<p class="sub">이제 진짜 소담이가 닥터 소야</p>
 ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="note">여기서 한 건 소담이 기록과 따로 저장돼요.</p></div>` : ""}
+${mascotSay(S.made ? "그동안 고마웠어! 나는 이제 옆에서 응원할게. 사진 속 소담이 포즈를 골라 봐." : "안녕! 나는 닥터 소의 조수야. 사진 속 소담이 포즈를 골라 봐.")}
 <div class="box make">
-  <div id="prev">${drawChar(S.outfit, 190)}</div>
-  ${steps.map(st => {
-    const list = WARDROBE[st.k].filter(i => i.rank === 0);
-    const cur = S.outfit[st.k] || DEFAULT_LOOK[st.k];
-    if (st.sw) return `<p class="q">${st.q}</p><div class="sw" data-k="${st.k}">${list.map(i => `<button data-i="${i.id}" class="${cur === i.id ? "on" : ""}" style="background:${i.c}" aria-label="${i.name}"></button>`).join("")}</div>`;
-    return `<p class="q">${st.q}</p><div class="grid" data-k="${st.k}">${list.map(i => `<button class="it ${cur === i.id ? "on" : ""}" data-i="${i.id}">${i.name}</button>`).join("")}</div>`;
-  }).join("")}
+  <div id="prev">${drawLook(draft, 220)}</div>
+  <p class="q">포즈를 골라 봐</p>
+  <div class="grid pose">${LOOK_ITEMS.pose.map(i => poseBtn(i, draft.pose, ri)).join("")}</div>
+  <p class="note">잠긴 포즈와 모자·안경·애완동물은 등급이 오를 때마다 하나씩 열려.</p>
 </div>
 <button class="btn pri" style="margin-top:14px" id="done">이게 나야!</button>`;
-  document.querySelectorAll("[data-k] button").forEach(b => b.onclick = () => {
-    S.outfit[b.parentNode.dataset.k] = b.dataset.i; save(); makeScreen();
-  });
-  $("done").onclick = () => { S.made = true; save(); boot(); };
+  document.querySelectorAll(".pose .it").forEach(b => b.onclick = () => { draft.pose = b.dataset.i; poseScreen(); });
+  $("done").onclick = () => { S.look = Object.assign({}, draft); S.made = true; save(); draft = null; boot(); };
+}
+function poseBtn(i, cur, ri) {
+  const lock = i.rank > ri;
+  return `<button class="it ${cur === i.id ? "on" : ""} ${lock ? "lock" : ""}" data-i="${i.id}" ${lock ? "disabled" : ""}><img src="${POSE_IMG(i.id)}" alt="" style="height:64px;display:block;margin:0 auto 2px">${i.name}${lock ? "<br>🔒 " + RANKS[i.rank].n : ""}</button>`;
+}
+
+function greet() {
+  const w = thisWeek(), q = qzStats(), dow = new Date().getDay(), h = new Date().getHours();
+  const done = { "소글리쉬": enDoneToday(), "쓰담": sdDoneToday(), "퀴즈퀴즈": q.today > 0 };
+  const left = Object.keys(done).filter(k => !done[k]), got = Object.keys(done).filter(k => done[k]);
+  if (couponsOwed()) return "이번 주 완주! 쿠폰 뽑으러 가자 🎟️";
+  if (certsOwed()) return "네 주 완주! 상장이 기다리고 있어 🏅";
+  if (dow === 0 || dow === 6) return w.done ? "이번 주도 완주했어. 주말엔 푹 쉬자!" : "주말엔 푹 쉬자. 월요일에 또 만나!";
+  if (!left.length) return "오늘 세 개 다 끝! 역시 우리 닥터 소야 🎉";
+  if (got.length) return `${got.join("·")} 끝! 잘했어. 이제 ${left.join("·")}만 남았어.`;
+  const hi = h < 12 ? "좋은 아침!" : h < 18 ? "안녕!" : "좋은 저녁!";
+  return `${hi} 오늘은 소글리쉬·쓰담·퀴즈퀴즈 세 개만 하면 돼.`;
+}
+const TIPS = [
+  "힘든 날은 쉬어가기를 써도 돼. 일주일에 한 번, 완주는 그대로야.",
+  "퀴즈퀴즈에서 막히면 힌트를 눌러 봐. 힌트를 써도 사건 파일은 받아.",
+  "쓰담은 길게 안 써도 돼. 미션만 지키면 통과야!",
+  "소글리쉬는 소리 내서 따라 읽으면 더 빨리 늘어.",
+  "2주마다 등급이 오르고, 꾸미기가 하나씩 열려.",
+  "네 주를 완주하면 상장이 나와. 인쇄해서 벽에 붙여 보자!"
+];
+function nextUnlock() {
+  const ri = rankIdx(); if (ri >= RANKS.length - 1) return "";
+  const items = [];
+  for (const k of Object.keys(LOOK_ITEMS)) LOOK_ITEMS[k].forEach(i => { if (i.rank === ri + 1) items.push(i.name); });
+  return items.length ? `${RANKS[ri + 1].n}이 되면 열려: ${items.join(", ")}` : "";
 }
 
 function render() {
@@ -117,10 +141,12 @@ function render() {
 <p class="sub">소담이의 공부 기지</p>
 ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="note">여기서 한 건 소담이 기록과 따로 저장돼요.</p></div>` : ""}
 
+${mascotSay(greet())}
+
 <div class="hero" id="hero">
   <div class="rank">${rankName()}</div>
-  ${drawChar(S.outfit, 180)}
-  <p class="tap">닥터 소를 누르면 수첩이 열려요</p>
+  ${drawLook(cleanLook(S.look, rankIdx()), 230)}
+  <p class="tap">소담이를 누르면 수첩이 열려요</p>
 </div>
 
 <div class="box">
@@ -144,7 +170,7 @@ ${luckyPending() ? `<button class="btn pri" style="margin-top:10px" id="bLucky">
   <button class="btn part" id="pSd"><i>✏️</i><span>쓰담<em>글쓰기 · 평일 매일</em></span><span class="ok">${sdDoneToday() ? "오늘 끝!" : ""}</span></button>
 </div>
 
-<button class="btn sm" style="margin-top:14px" id="bWard">👕 옷장 열기</button>
+<button class="btn sm" style="margin-top:14px" id="bWard">✨ 꾸미기</button>
 <button class="btn sm" style="margin-top:8px" id="bRep">📋 아빠에게 보낼 리포트</button>
 <p class="note" style="text-align:center">${nx ? `다음 등급 <b>${nx.name}</b>까지 완주 ${nx.left}번 · 상장까지 ${certsOwed() ? "지금!" : weeksToCert() + "주"}` : "최고 등급이야! 시즌 2를 기다려 줘"}</p>
 `;
@@ -172,6 +198,7 @@ function close() { const o = $("ov"); if (o) o.remove(); render(); }
 function sheet(kind) {
   const w = thisWeek(), nx = nextRank();
   if (kind === "note") return `<h2>닥터 소의 수첩</h2>
+${mascotSay(TIPS[Math.floor(Math.random() * TIPS.length)], 58)}
 <div class="kv"><span>지금</span><b>${rankName()}</b></div>
 <div class="kv"><span>다음 등급</span><b>${nx ? "완주 " + nx.left + "번 더!" : "최고 등급"}</b></div>
 <div class="kv"><span>이번 주 소글리쉬</span><b>${w.count} / 5</b></div>
@@ -179,21 +206,22 @@ function sheet(kind) {
 <div class="kv"><span>이번 주 퀴즈퀴즈</span><b>${w.qz} / 5</b></div>
 <div class="kv"><span>상장까지</span><b>${certsOwed() ? "지금 받을 수 있어!" : weeksToCert() + "주"}</b></div>
 <div class="kv"><span>모은 쿠폰</span><b>${S.coupons.length}장</b></div>
-<p class="rule">· 평일마다 세 개를 다 하면 한 칸<br>· 힘든 날은 쉬어가기 (주 1번)<br>· 한 주 다 채우면 쿠폰 1장<br>· 2주마다 등급이 올라서 옷장이 열려<br>· 4주마다 상장을 받아<br>· 가끔 깜짝 당첨이 있어</p>
-<button class="btn sm" style="margin-top:14px" id="toWard">옷장 열기</button>
+<p class="rule">· 평일마다 세 개를 다 하면 한 칸<br>· 힘든 날은 쉬어가기 (주 1번)<br>· 한 주 다 채우면 쿠폰 1장<br>· 2주마다 등급이 올라서 꾸미기가 열려<br>· 4주마다 상장을 받아<br>· 가끔 깜짝 당첨이 있어</p>
+<button class="btn sm" style="margin-top:14px" id="toWard">꾸미기</button>
 <button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;
 
   if (kind === "ward") {
-    const list = WARDROBE[wslot], ri = rankIdx();
-    return `<h2>옷장</h2>
-<div class="tabs">${SLOTS.map(s => `<button data-s="${s.key}" class="${s.key === wslot ? "on" : ""}">${s.label}</button>`).join("")}</div>
-<div style="text-align:center;margin-top:12px">${drawChar(S.outfit, 150)}</div>
-<div class="grid">${list.map(i => `<button class="it ${S.outfit[wslot] === i.id ? "on" : ""} ${i.rank > ri ? "lock" : ""}" data-i="${i.id}" ${i.rank > ri ? "disabled" : ""}>${i.name}${i.rank > ri ? "<br>🔒 " + RANKS[i.rank].n : ""}</button>`).join("")}</div>
-<p class="note">등급이 오르면 잠긴 옷이 열려요. 열린 옷은 언제든 바꿔 입을 수 있어요.</p>
+    const list = LOOK_ITEMS[wslot], ri = rankIdx(), L = cleanLook(S.look, ri), nu = nextUnlock();
+    return `<h2>꾸미기</h2>
+<div class="tabs">${LOOK_SLOTS.map(s => `<button data-s="${s.key}" class="${s.key === wslot ? "on" : ""}">${s.label}</button>`).join("")}</div>
+<div style="text-align:center;margin-top:12px">${drawLook(L, 200)}</div>
+<div class="grid ${wslot === "pose" ? "pose" : ""}">${list.map(i => wslot === "pose" ? poseBtn(i, L.pose, ri) : `<button class="it ${L[wslot] === i.id ? "on" : ""} ${i.rank > ri ? "lock" : ""}" data-i="${i.id}" ${i.rank > ri ? "disabled" : ""}>${i.name}${i.rank > ri ? "<br>🔒 " + RANKS[i.rank].n : ""}</button>`).join("")}</div>
+${mascotSay(nu || "다 열었어! 마음대로 꾸며 봐.", 54)}
 <button class="btn sm" style="margin-top:10px" id="x">닫기</button>`;
   }
 
   if (kind === "coupon") return `<h2>쿠폰 뽑기</h2>
+${mascotSay(rerolled ? "다시 뽑았어! 이번엔 뭐가 나왔을까?" : "짠! 이번 주 완주 선물이야.", 58)}
 <div class="cp"><div class="e">${coupon.e}</div><div class="t">${coupon.t}</div></div>
 <button class="btn pri" id="keep">이걸로 할래!</button>
 <button class="btn sm" style="margin-top:8px" id="re" ${rerolled ? "disabled" : ""}>${rerolled ? "다시 뽑기는 한 번만" : "다시 뽑기 (1번만)"}</button>`;
@@ -217,7 +245,7 @@ function wire(kind) {
   if (kind === "ward") {
     document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { wslot = b.dataset.s; close(); open("ward"); });
     document.querySelectorAll(".it").forEach(b => b.onclick = () => {
-      S.outfit[wslot] = b.dataset.i; save(); close(); open("ward");
+      S.look = Object.assign(cleanLook(S.look, rankIdx()), { [wslot]: b.dataset.i }); save(); close(); open("ward");
     });
   }
   if (kind === "coupon") {
