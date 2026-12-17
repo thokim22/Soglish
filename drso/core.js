@@ -1,0 +1,255 @@
+// 닥터 소 공통 코어
+// 기존 앱(소글리쉬·퀴즈퀴즈)의 저장소는 읽기만 하고 절대 쓰지 않는다.
+
+const KID = "김소담";            // 상장에 찍히는 이름 — 바꾸려면 여기만 고치면 돼요
+const PREVIEW = /[?&#]all\b/.test(location.search + location.hash);   // ?all → 아빠 미리보기
+const KEY = PREVIEW ? "drso-preview" : "drso-v1";
+const EN_KEY = "kidEnglish.v1";      // 소글리쉬
+const QZ_KEY = "quizquiz-v1";        // 퀴즈퀴즈
+const SD_KEY = "sseudam-v1";         // 쓰담
+const SD_NEED = 5;                   // 평일 매일
+const QZ_TOTAL = 20;                 // 퀴즈퀴즈 전체 사건 수 (사건을 추가하면 이 숫자도 올려요)
+const EN_STEPS = ["v", "w", "s", "r", "m"];
+
+const RANKS = [
+  { n: "견습 탐정", need: 0 },
+  { n: "3급 탐정", need: 2 },
+  { n: "2급 탐정", need: 4 },
+  { n: "1급 탐정", need: 6 },
+  { n: "명탐정", need: 8 },
+  { n: "전설의 명탐정", need: 10 }
+];
+
+const COUPONS = [
+  { id: "sleep30", t: "잠 30분 늦게 자기", e: "🌙" },
+  { id: "morning", t: "아침에 10분 더 자기", e: "⏰" },
+  { id: "menu", t: "저녁 메뉴 정하기", e: "🍽️" },
+  { id: "screen", t: "유튜브 30분 더 보기", e: "📺" },
+  { id: "noerrand", t: "심부름 거부권 1회", e: "🙅" },
+  { id: "noNag", t: "잔소리 면제권 1회", e: "🤐" },
+  { id: "homework", t: "숙제 하루 미루기", e: "📚" },
+  { id: "outing", t: "아빠랑 단둘이 외출", e: "☕" },
+  { id: "movie", t: "영화 고르고 같이 보기", e: "🎬" },
+  { id: "snack", t: "야식 같이 먹기", e: "🍜" },
+  { id: "bed", t: "아빠 침대에서 자기", e: "🛏️" }
+];
+
+const pad = n => String(n).padStart(2, "0");
+const keyOf = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const todayKey = () => keyOf(new Date());
+const monthKey = () => { const d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); };
+
+function mondayOf(d) {
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const g = x.getDay();                 // 0=일
+  x.setDate(x.getDate() - (g === 0 ? 6 : g - 1));
+  return x;
+}
+function weekDays(monday) {
+  const out = [];
+  for (let i = 0; i < 5; i++) { const d = new Date(monday); d.setDate(d.getDate() + i); out.push(keyOf(d)); }
+  return out;
+}
+
+// ───── 다른 앱 읽기 (읽기 전용) ─────
+function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }
+
+function enDone(dateKey) {
+  const st = readJSON(EN_KEY), r = (st.done || {})[dateKey];
+  if (!r) return false;
+  return EN_STEPS.every(s => r[s]);
+}
+function enDoneToday() { return enDone(todayKey()); }
+
+function qzDone(dateKey) {
+  const S2 = readJSON(QZ_KEY), sv = S2.solved || {};
+  return Object.keys(sv).some(i => sv[i] && sv[i].date === dateKey);
+}
+function qzExhausted() {
+  const S2 = readJSON(QZ_KEY);
+  return Object.keys(S2.solved || {}).length >= QZ_TOTAL;
+}
+function qzMarks(monday) { return weekDays(monday).map(d => qzDone(d) || qzExhausted()); }
+
+function qzStats() {
+  const S = readJSON(QZ_KEY), solved = S.solved || {};
+  const ids = Object.keys(solved);
+  return {
+    total: ids.length,
+    clean: ids.filter(i => solved[i] && solved[i].clean).length,
+    today: ids.filter(i => solved[i] && solved[i].date === todayKey()).length
+  };
+}
+
+function sdMarks(monday) {
+  const St = readJSON(SD_KEY), es = St.entries || [];
+  const got = {}; es.forEach(e => { got[e.d] = true; });
+  return weekDays(monday).map(d => !!got[d]);
+}
+function sdWeek(monday) { return sdMarks(monday).filter(Boolean).length; }
+function sdKinds(monday) {
+  const St = readJSON(SD_KEY), es = St.entries || [], span = weekDays(monday);
+  const sat = new Date(monday); sat.setDate(sat.getDate() + 5); span.push(keyOf(sat));
+  return es.filter(e => span.includes(e.d)).map(e => e.d.slice(5) + " " + e.k + (e.s ? " " + e.s + "초" : ""));
+}
+function sdAvgSec(monday) {
+  const St = readJSON(SD_KEY), es = St.entries || [], span = weekDays(monday);
+  const sat = new Date(monday); sat.setDate(sat.getDate() + 5); span.push(keyOf(sat));
+  const v = es.filter(e => span.includes(e.d) && e.s).map(e => e.s);
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+function sdDoneToday() { const St = readJSON(SD_KEY); return (St.entries || []).some(e => e.d === todayKey()); }
+
+// ───── 닥터 소 상태 ─────
+let S = null;
+function load() {
+  S = readJSON(KEY);
+  S.weeks = S.weeks || [];          // 완주한 주의 월요일 키 목록
+  S.coupons = S.coupons || [];      // {id, date}
+  S.certs = S.certs || [];          // {no, date, rank, outfit}
+  S.outfit = S.outfit || {};      // 비어 있으면 char.js의 기본 모습
+  S.made = S.made || false;       // "너를 만들어 봐"를 끝냈는지
+  S.lucky = S.lucky || null;        // {month, day, hit, paid}
+  S.pass = S.pass || [];            // 쉬어가기를 쓴 날짜 (주 1회)
+  if (!S.start) S.start = todayKey();
+  return S;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+// 이번 주 진행 (월~금)
+function passed(dateKey) { return (S.pass || []).includes(dateKey); }
+function sdDone(dateKey) {
+  const St = readJSON(SD_KEY);
+  return (St.entries || []).some(e => e.d === dateKey);
+}
+function dayDone(dateKey) {
+  if (passed(dateKey)) return true;
+  return enDone(dateKey) && sdDone(dateKey) && (qzDone(dateKey) || qzExhausted());
+}
+function thisWeek() {
+  const mon = mondayOf(new Date()), days = weekDays(mon);
+  const marks = days.map(enDone), sdm = sdMarks(mon), qzm = qzMarks(mon);
+  const all = days.map((d, i) => passed(d) || (marks[i] && sdm[i] && qzm[i]));
+  return {
+    monday: keyOf(mon), days, marks, sdm, qzm, all,
+    sd: sdm.filter(Boolean).length, qz: qzm.filter(Boolean).length,
+    count: marks.filter(Boolean).length,
+    passUsed: days.some(passed),
+    done: all.every(Boolean)
+  };
+}
+// 지난 주 포함 완주 판정
+function weekFull(monday) {
+  const days = weekDays(monday), sdm = sdMarks(monday), qzm = qzMarks(monday);
+  return days.every((d, i) => passed(d) || (enDone(d) && sdm[i] && qzm[i]));
+}
+
+// 지난 주들까지 포함해 완주 주차를 모은다
+function syncWeeks() {
+  const start = new Date(S.start.replace(/-/g, "/"));
+  let d = mondayOf(start), end = mondayOf(new Date()), added = 0;
+  while (d <= end) {
+    const mk = keyOf(d);
+    if (!S.weeks.includes(mk) && weekFull(d)) { S.weeks.push(mk); added++; }
+    d = new Date(d); d.setDate(d.getDate() + 7);
+  }
+  if (added) { S.weeks.sort(); save(); }
+  return added;
+}
+
+const weeksDone = () => S.weeks.length;
+function rankIdx() { let i = 0; for (let k = 0; k < RANKS.length; k++) if (weeksDone() >= RANKS[k].need) i = k; return i; }
+function rankName() { return RANKS[rankIdx()].n; }
+function nextRank() {
+  const i = rankIdx();
+  if (i >= RANKS.length - 1) return null;
+  return { name: RANKS[i + 1].n, left: RANKS[i + 1].need - weeksDone() };
+}
+
+function canPass() {
+  const w = thisWeek();
+  return !w.passUsed && !dayDone(todayKey()) && [1,2,3,4,5].includes(new Date().getDay());
+}
+function usePass() { if (canPass()) { S.pass.push(todayKey()); save(); return true; } return false; }
+
+const couponsOwed = () => Math.max(0, weeksDone() - S.coupons.length);
+const certsOwed = () => Math.max(0, Math.floor(weeksDone() / 4) - S.certs.length);
+const weeksToCert = () => 4 - (weeksDone() % 4);
+
+function drawCoupon(exclude) {
+  const pool = COUPONS.filter(c => c.id !== exclude);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function keepCoupon(c) { S.coupons.push({ id: c.id, date: todayKey() }); save(); }
+
+function issueCert() {
+  const no = S.certs.length + 1;
+  const c = { no, date: todayKey(), rank: rankName(), outfit: Object.assign({}, S.outfit) };
+  S.certs.push(c); save();
+  return c;
+}
+
+// ───── 깜짝 당첨: 매달 평일 하루를 몰래 뽑아둔다 ─────
+function luckyCheck() {
+  const m = monthKey();
+  if (!S.lucky || S.lucky.month !== m) {
+    const now = new Date(), last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const cand = [];
+    for (let i = 1; i <= last; i++) {
+      const d = new Date(now.getFullYear(), now.getMonth(), i), g = d.getDay();
+      if (g !== 0 && g !== 6 && d >= new Date(now.getFullYear(), now.getMonth(), now.getDate())) cand.push(keyOf(d));
+    }
+    const day = cand.length ? cand[Math.floor(Math.random() * cand.length)] : null;
+    S.lucky = { month: m, day, hit: false, paid: false };
+    save();
+  }
+  if (S.lucky.day === todayKey() && !S.lucky.hit && enDoneToday()) { S.lucky.hit = true; save(); return true; }
+  return false;
+}
+function luckyPending() { return S.lucky && S.lucky.hit && !S.lucky.paid; }
+function luckyPay() { if (S.lucky) { S.lucky.paid = true; save(); } }
+
+// ───── 부하 신호: 너무 오래 걸리거나 자꾸 막히면 알려준다 ─────
+function loadSignal() {
+  const St = readJSON(SD_KEY), es = St.entries || [];
+  const recent = es.slice(-5).filter(e => e.s);
+  const a = recent.length ? Math.round(recent.reduce((x, e) => x + e.s, 0) / recent.length) : 0;
+  const tries = recent.reduce((x, e) => x + (e.n || 0), 0);
+  const w = thisWeek(), miss = w.all.filter((v, i) => !v && w.days[i] < todayKey()).length;
+  if (a > 420) return "쓰담에 평균 " + Math.floor(a / 60) + "분 넘게 걸려요. 분량을 줄이는 게 좋겠어요.";
+  if (tries >= 8) return "쓰담에서 다시 쓰기가 잦아요(" + tries + "회). 미션이 어려울 수 있어요.";
+  if (miss >= 2) return "이번 주에 " + miss + "일을 놓쳤어요. 세 개 다 매일은 버거울 수 있어요.";
+  return null;
+}
+
+// ───── 아빠에게 보낼 주간 리포트 ─────
+function report() {
+  const w = thisWeek(), q = qzStats(), en = readJSON(EN_KEY);
+  const weak = Object.values(en.weak || {});
+  const L = [];
+  L.push("📋 닥터 소 주간 리포트 (" + todayKey() + ")");
+  const sig = loadSignal();
+  if (sig) { L.push(""); L.push("⚠ " + sig); }
+  L.push("");
+  L.push("· 등급: " + rankName() + " (완주 " + weeksDone() + "주)");
+  L.push("· 이번 주: " + w.count + "/5일" + (w.done ? " — 완주!" : ""));
+  L.push("· 요일별: " + w.marks.map(m => m ? "O" : "·").join(" "));
+  L.push("· 쓰담: " + w.sd + "/5일 · " + w.sdm.map(m => m ? "O" : "·").join(" "));
+  const kinds = sdKinds(w.monday);
+  if (kinds.length) L.push("· 쓰담 미션: " + kinds.join(", "));
+  const avg = sdAvgSec(w.monday);
+  if (avg) L.push("· 쓰담 평균 " + Math.floor(avg / 60) + "분 " + (avg % 60) + "초");
+  L.push("· 퀴즈퀴즈: " + w.qz + "/5일 · " + w.qzm.map(m => m ? "O" : "·").join(" ") + " (누적 " + q.total + "건, 힌트 없이 " + q.clean + "건)");
+  if (w.passUsed) L.push("· 쉬어가기 1회 사용");
+  L.push("· 쿠폰 " + S.coupons.length + "장, 상장 " + S.certs.length + "장");
+  if (weak.length) {
+    L.push("");
+    L.push("· 자주 틀린 것 " + weak.length + "개:");
+    weak.slice(0, 12).forEach(function (w2) {
+      L.push("   - " + (w2.en || "") + " / " + (w2.ko || "") + " (" + (w2.n || 1) + "회)");
+    });
+  }
+  L.push("");
+  L.push("(이 내용을 그대로 아빠에게 보내 주세요)");
+  return L.join("\n");
+}
