@@ -31,7 +31,9 @@ const COUPONS = [
   { id: "outing", t: "아빠랑 단둘이 외출", e: "☕" },
   { id: "movie", t: "영화 고르고 같이 보기", e: "🎬" },
   { id: "snack", t: "야식 같이 먹기", e: "🍜" },
-  { id: "bed", t: "아빠 침대에서 자기", e: "🛏️" }
+  { id: "bed", t: "아빠 침대에서 자기", e: "🛏️" },
+  { id: "game", t: "원하는 게임 깔기", e: "🎮" },
+  { id: "cinema", t: "영화관에서 팝콘 먹으며 영화 보기", e: "🍿" }
 ];
 
 const pad = n => String(n).padStart(2, "0");
