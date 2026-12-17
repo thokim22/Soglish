@@ -166,6 +166,8 @@ function syncWeeks() {
 
 const weeksDone = () => S.weeks.length;
 function rankIdx() { let i = 0; for (let k = 0; k < RANKS.length; k++) if (weeksDone() >= RANKS[k].need) i = k; return i; }
+// 아빠 미리보기(?all)에서는 꾸미기를 전부 열어 보여 준다 (등급·기록은 그대로)
+function unlockIdx() { return PREVIEW ? RANKS.length - 1 : rankIdx(); }
 function rankName() { return RANKS[rankIdx()].n; }
 function nextRank() {
   const i = rankIdx();

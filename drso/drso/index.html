@@ -85,7 +85,7 @@ function boot() {
 }
 
 function poseScreen() {
-  const ri = rankIdx();
+  const ri = unlockIdx();
   if (!draft) draft = cleanLook(S.made ? lookFromOutfit(S.outfit) : DEFAULT_PHOTO_LOOK, ri);
   $("app").innerHTML = `
 <h1>${S.made ? "닥터 소가 바뀌었어!" : "너를 골라 봐"}</h1>
@@ -145,7 +145,7 @@ ${mascotSay(greet())}
 
 <div class="hero" id="hero">
   <div class="rank">${rankName()}</div>
-  ${drawLook(cleanLook(S.look, rankIdx()), 230)}
+  ${drawLook(cleanLook(S.look, unlockIdx()), 230)}
   <p class="tap">소담이를 누르면 수첩이 열려요</p>
 </div>
 
@@ -211,7 +211,7 @@ ${mascotSay(TIPS[Math.floor(Math.random() * TIPS.length)], 58)}
 <button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;
 
   if (kind === "ward") {
-    const list = LOOK_ITEMS[wslot], ri = rankIdx(), L = cleanLook(S.look, ri), nu = nextUnlock();
+    const list = LOOK_ITEMS[wslot], ri = unlockIdx(), L = cleanLook(S.look, ri), nu = nextUnlock();
     return `<h2>꾸미기</h2>
 <div class="tabs">${LOOK_SLOTS.map(s => `<button data-s="${s.key}" class="${s.key === wslot ? "on" : ""}">${s.label}</button>`).join("")}</div>
 <div style="text-align:center;margin-top:12px">${drawLook(L, 200)}</div>
@@ -245,7 +245,7 @@ function wire(kind) {
   if (kind === "ward") {
     document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { wslot = b.dataset.s; close(); open("ward"); });
     document.querySelectorAll(".it").forEach(b => b.onclick = () => {
-      S.look = Object.assign(cleanLook(S.look, rankIdx()), { [wslot]: b.dataset.i }); save(); close(); open("ward");
+      S.look = Object.assign(cleanLook(S.look, unlockIdx()), { [wslot]: b.dataset.i }); save(); close(); open("ward");
     });
   }
   if (kind === "coupon") {

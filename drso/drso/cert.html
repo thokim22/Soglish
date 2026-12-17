@@ -47,7 +47,9 @@ if (certsOwed() > 0) issueCert();
 document.getElementById("back").href = "./" + (PREVIEW ? "?all" : "");
 const want = +((location.search.match(/[?&]n=(\d+)/) || [])[1] || 0);
 const idx = want ? Math.min(S.certs.length, want) - 1 : S.certs.length - 1;
-const c = S.certs[idx] || null;
+let c = S.certs[idx] || null;
+// 아빠 미리보기: 받은 상장이 없으면 견본을 보여 준다 (저장하지 않음)
+if (!c && PREVIEW) { const aw = certAward("2급 탐정", 1); c = { no: 1, date: todayKey(), rank: "2급 탐정", outfit: S.outfit, look: S.look, title: aw.title, why: aw.why, photo: CERT_PHOTOS[0], sample: true }; }
 
 const GOLD = "#c9a13b", NAVY = "#1e2b5c", PINK = "#f27ea0";
 function star(cx, cy, R, r) {
@@ -167,7 +169,7 @@ ${lines.map((t, i) => `<text x="105" y="${193 + i * 8}">${t}</text>`).join("")}
 </svg>`;
   document.getElementById("ph").onclick = () => {
     const i = (CERT_PHOTOS.indexOf(c.photo || photo) + 1) % CERT_PHOTOS.length;
-    c.photo = CERT_PHOTOS[i]; S.certs[idx] = c; save(); render();
+    c.photo = CERT_PHOTOS[i]; if (!c.sample) { S.certs[idx] = c; save(); } render();
   };
   document.getElementById("hint").textContent = "가운데 사진을 누르면 다른 사진으로 바뀌어요.";
 }
