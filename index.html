@@ -91,6 +91,9 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-
 .en-l{font-size:clamp(28px,8vw,38px);line-height:1.2;margin:0;color:var(--blue)}
 .ko-s{margin:10px 0 0;color:var(--mut)}
 .hint{color:var(--mut);font-size:15px;text-align:center;margin:16px 0 6px}
+.cheer{margin:14px 0 0;border-radius:18px;background:var(--sun);color:var(--sunink);border:2px solid var(--coral);padding:12px 14px;text-align:center}
+.cheer b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:26px}
+.cheer small{display:block;font-size:14px;margin-top:2px}
 .dots{display:flex;justify-content:center;gap:12px;margin:6px 0 4px}
 .dots i{width:22px;height:22px;border-radius:50%;border:3px solid var(--coral)}
 .dots i.on{background:var(--coral)}
@@ -703,10 +706,11 @@ function say(){
   app.innerHTML=`<div class="wrap">${head(NAME.s,`${pos+1} / ${list.length}`)}
 <div class="panel"><p class="en-l">${esc(en)}</p><p class="ko-s">${esc(ko)}</p></div>
 <div class="row"><button class="btn" id="sp">듣기</button><button class="btn" id="sl">천천히 듣기</button></div>
+${pos===0&&!n&&!res?`<div class="cheer"><b>크게, 자신 있게!</b><small>${SR?"조용한 곳에서 폰을 입 가까이 대고 또박또박 말해요":"소리 내어 또박또박 따라 말해요"}</small></div>`:""}
 <p class="hint">${SR?"먼저 듣고, 마이크 버튼을 누른 다음 따라 말해 봐요. 세 번 성공하면 다음 문장!":"먼저 듣고, 소리 내어 따라 말해 봐요. 한 번 말할 때마다 아래 버튼을 눌러요."}</p>
 <div class="dots" aria-label="${n}번 따라 말함">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
 ${SR?`<div class="row"><button class="btn mic${sub.listening?" on":""}" id="mic">${sub.listening?"듣고 있어요… 말해 봐요":"마이크 누르고 말하기"}</button></div>`:""}
-${res?`<div class="said"><div class="wl">${res.marks.map(m=>`<span class="${m[1]?"w-ok":"w-no"}">${esc(m[0])}</span>`).join(" ")}</div><p>${res.score>=PASS?`잘했어요! ${Math.round(res.score*100)}점`:`${Math.round(res.score*100)}점. 빨간 단어를 잘 듣고 다시 해 봐요.`}</p><p>들린 말: ${esc(res.text)}</p></div>`:""}
+${res?`<div class="said"><div class="wl">${res.marks.map(m=>`<span class="${m[1]?"w-ok":"w-no"}">${esc(m[0])}</span>`).join(" ")}</div><p>${res.score>=PASS?`잘했어요! ${Math.round(res.score*100)}점`:`${Math.round(res.score*100)}점. 빨간 단어를 잘 듣고, 더 크게 또박또박 다시 해 봐요.`}</p><p>들린 말: ${esc(res.text)}</p></div>`:""}
 ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICERR[err]||"말하기 인식이 잘 안 됐어요. 다시 해 봐요.")}${inKakao?" 카카오톡 말고 Chrome이나 Safari로 열어 주세요.":""}</p>`:""}
 <div class="row"><button class="btn ${SR?"ghost":"pri"}" id="rep">${SR?"마이크 없이 따라 했어요":"따라 말했어요"} (${n} / 3)</button></div>
 </div>`;
