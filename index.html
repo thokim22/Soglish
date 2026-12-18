@@ -428,7 +428,16 @@ let installEv=null;
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEv=e;if(view==="home")render()});
 const NUM={0:"zero",1:"one",2:"two",3:"three",4:"four",5:"five",6:"six",7:"seven",8:"eight",9:"nine",10:"ten",11:"eleven",12:"twelve",13:"thirteen",14:"fourteen",15:"fifteen",20:"twenty",30:"thirty"};
 const norm=t=>String(t).toLowerCase().replace(/(\d+):00/g,"$1 oclock").replace(/\d+/g,d=>NUM[d]||d).replace(/[’']/g,"").replace(/[^a-z ]/g," ").split(/\s+/).filter(Boolean);
-function match(target,heard){const H=norm(heard);let hit=0;const T=norm(target);const marks=T.map(w=>{const i=H.indexOf(w);if(i>=0){H.splice(i,1);hit++;return[w,1]}return[w,0]});return{score:T.length?hit/T.length:0,marks}}
+// 발음 채점(너그럽게): 철자가 한두 글자 다르게 들려도, 붙여서/띄어서 들려도 맞음. a·the 같은 작은 낱말은 놓쳐도 감점 없음
+const SOFT=new Set("a an the to of".split(" "));
+function near(a,b){if(a===b)return true;const m=a.length;if(m<4||Math.abs(m-b.length)>2)return false;const lim=m>=7?2:1;let p=[...Array(b.length+1).keys()];
+  for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]<=lim}
+function match(target,heard){const H=norm(heard);let hit=0;const T=norm(target);
+  const take=w=>{let i=H.findIndex(h=>near(w,h));if(i>=0){H.splice(i,1);return true}
+    for(let k=0;k<H.length-1;k++)if(near(w,H[k]+H[k+1])){H.splice(k,2);return true}return false};
+  const marks=T.map(w=>{if(take(w)){hit++;return[w,1]}if(SOFT.has(w)){hit++;return[w,1]}return[w,0]});
+  return{score:T.length?hit/T.length:0,marks}}
+const PASS=0.6;
 let recog=null;
 const MICERR={"not-allowed":"마이크 사용이 막혀 있어요. 브라우저 설정에서 이 사이트의 마이크를 허용해 주세요.","service-not-allowed":"이 브라우저에서는 말하기 인식을 쓸 수 없어요. Chrome이나 Safari로 열어 주세요.","no-speech":"소리가 안 들렸어요. 마이크 버튼을 누르고 조금 더 크게 말해 봐요.","audio-capture":"마이크를 찾을 수 없어요.","network":"말하기 인식은 인터넷이 연결되어 있어야 해요.","aborted":""};
 let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
@@ -628,12 +637,15 @@ function finish(id){
 // ---- 복습하기 ----
 function rnd(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 let POOL=null;
+const FOCUS=[{from:"2026-12-21",to:"2026-12-25",w:["mysterious","creative","nervous"]}]; // 12/18 주간 성적표에서 약했던 단어
 function pool(){if(!POOL){POOL={w:[],s:[]};D.forEach(d=>{d.w.forEach(x=>POOL.w.push(x.split("|").slice(0,2)));d.s.concat(d.m).forEach(x=>POOL.s.push(x.split("|")))})}return POOL}
 function buildReview(i){
   const items=[],seen=new Set(),max=6;
   const add=(kind,en,ko,key)=>{if(items.length>=max||seen.has(en))return;seen.add(en);items.push({kind,en,ko,key})};
   Object.entries(st.weak).filter(([k,w])=>w.t!=="read").sort((a,b)=>b[1].n-a[1].n||String(a[1].d).localeCompare(String(b[1].d)))
     .slice(0,i==null?max:3).forEach(([k,w])=>add(w.t==="word"?"word":"sent",w.en,w.ko,k));
+  // 아빠가 고른 집중 복습 단어: 정해진 주에는 매일 복습에 꼭 넣는다
+  if(i!=null){const k=keyOf(dateOf(i));FOCUS.filter(f=>k>=f.from&&k<=f.to).forEach(f=>f.w.forEach(en=>{const x=pool().w.find(p=>p[0]===en);if(x)add("word",x[0],x[1],null)}))}
   const quota=i==null?(()=>{const Lx=lastIdx(),q=[];for(let j=Lx;j>=Math.max(0,Lx-9);j--)q.push([j,2]);return q})():[[i-1,3],[i-5,2],[i-2,2],[i-3,2]];
   for(const [j,c] of quota){if(j<0)continue;let k=0;for(const [en,ko] of rnd(les(j).w.map(x=>x.split("|")))){if(k>=c||items.length>=max)break;if(!seen.has(en)){add("word",en,ko,null);k++}}}
   return rnd(items).map(it=>{const P=it.kind==="word"?pool().w:pool().s;const ds=rnd(P.filter(p=>p[0]!==it.en&&p[1]!==it.ko)).slice(0,2).map(p=>p[0]);return Object.assign(it,{opts:rnd([it.en,...ds])})});
@@ -694,7 +706,7 @@ function say(){
 <p class="hint">${SR?"먼저 듣고, 마이크 버튼을 누른 다음 따라 말해 봐요. 세 번 성공하면 다음 문장!":"먼저 듣고, 소리 내어 따라 말해 봐요. 한 번 말할 때마다 아래 버튼을 눌러요."}</p>
 <div class="dots" aria-label="${n}번 따라 말함">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>
 ${SR?`<div class="row"><button class="btn mic${sub.listening?" on":""}" id="mic">${sub.listening?"듣고 있어요… 말해 봐요":"마이크 누르고 말하기"}</button></div>`:""}
-${res?`<div class="said"><div class="wl">${res.marks.map(m=>`<span class="${m[1]?"w-ok":"w-no"}">${esc(m[0])}</span>`).join(" ")}</div><p>${res.score>=0.75?`잘했어요! ${Math.round(res.score*100)}점`:`${Math.round(res.score*100)}점. 빨간 단어를 잘 듣고 다시 해 봐요.`}</p><p>들린 말: ${esc(res.text)}</p></div>`:""}
+${res?`<div class="said"><div class="wl">${res.marks.map(m=>`<span class="${m[1]?"w-ok":"w-no"}">${esc(m[0])}</span>`).join(" ")}</div><p>${res.score>=PASS?`잘했어요! ${Math.round(res.score*100)}점`:`${Math.round(res.score*100)}점. 빨간 단어를 잘 듣고 다시 해 봐요.`}</p><p>들린 말: ${esc(res.text)}</p></div>`:""}
 ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICERR[err]||"말하기 인식이 잘 안 됐어요. 다시 해 봐요.")}${inKakao?" 카카오톡 말고 Chrome이나 Safari로 열어 주세요.":""}</p>`:""}
 <div class="row"><button class="btn ${SR?"ghost":"pri"}" id="rep">${SR?"마이크 없이 따라 했어요":"따라 말했어요"} (${n} / 3)</button></div>
 </div>`;
@@ -721,7 +733,7 @@ ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICER
       for(const a of alts){const m=match(en,a);if(!best||m.score>best.score)best=Object.assign(m,{text:a})}
       sub.listening=0;sub.err=null;sub.res=best;
       const c=run.cur||(run.cur={best:null,fail:0,red:[]});if(c.best==null)c.best=best.score;
-      if(best.score>=0.75)step();else{c.fail++;best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
+      if(best.score>=PASS)step();else{c.fail++;best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
     r.onerror=e=>{sub.listening=0;sub.err=e.error||"x";render()};
     r.onend=()=>{if(sub.listening){sub.listening=0;if(!got&&!sub.err)sub.err="no-speech";render()}};
     try{r.start();sub.listening=1;sub.err=null;sub.res=null;render()}catch(e){sub.err="x";render()}
@@ -756,17 +768,35 @@ ${r.q.map((q,i)=>{const o=q[1].split("|");return `<div class="q"><h3>${i+1}. ${e
 
 // ---- 문장 만들기 ----
 function shuffle(n){const a=[...Array(n).keys()];if(n<2)return a;let t=0;do{for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}t++}while(a.every((v,i)=>v===i)&&t<20);return a}
-function setupMake(){const en=L().m[pos].split("|")[0];sub={order:shuffle(en.split(" ").length),pick:[],res:""}}
+// 문장 만들기 조각: 'his big hat'처럼 꾸미는 말과 작은 낱말은 뒤 낱말과 한 조각으로 묶는다
+const CK_DET=new Set("a an the my his her your our their its this that these those some every each all two three four five six seven eight nine ten".split(" "));
+const CK_PREP=new Set("in on at to with for from of by about during into under near like after before than".split(" "));
+const CK_ADV=new Set("always usually often sometimes never very so not".split(" "));
+const CK_BND=new Set([...CK_PREP,..."and or but is are am was were be today yesterday tomorrow together outside".split(" ")]);
+const CK_MOD=new Set("big small little giant pointy straw green left new best yummy warm white black funny long red blue cool tiny cute old korean baby life water rail table snow strange silly colorful shiny polar dinosaur cherry mushroom photo amusement duck fish hair peace v lot good happy brave curly last".split(" "));
+function chunks(en){
+  const w=en.split(" "),lw=w.map(x=>x.toLowerCase().replace(/[^a-z']/g,"")),n=w.length,out=[];let i=0;
+  const end=k=>/[.!?,]$/.test(w[k]),open=k=>k<n-1&&!end(k)&&!CK_BND.has(lw[k+1]);
+  const np=k=>{let j=k;while(open(j)&&CK_MOD.has(lw[j])&&!CK_DET.has(lw[j+1]))j++;return j};
+  while(i<n){let j=i;
+    if(lw[i]==="there"&&i+1<n&&/^(is|are|was|were)$/.test(lw[i+1]))j=i+1;
+    else{while(j<n-1&&!end(j)&&(CK_PREP.has(lw[j])||CK_ADV.has(lw[j])||lw[j]==="and"))j++;
+      if(CK_DET.has(lw[j])){while(open(j)&&CK_DET.has(lw[j+1]))j++;j=open(j)?np(j+1):j}else j=np(j)}
+    out.push(w.slice(i,j+1));i=j+1}
+  while(out.length<3){let b=-1;out.forEach((c,k)=>{if(c.length>1&&(b<0||c.length>out[b].length))b=k});if(b<0)break;out.splice(b,1,[out[b][0]],out[b].slice(1))}
+  return out.map(c=>c.join(" "));
+}
+function setupMake(){const en=L().m[pos].split("|")[0];sub={order:shuffle(chunks(en).length),pick:[],res:""}}
 function make(){
-  const list=L().m,[en,ko,ph]=list[pos].split("|"),wd=en.split(" ");
+  const list=L().m,[en,ko,ph]=list[pos].split("|"),wd=chunks(en);
   if(!sub.order)setupMake();
   const left=sub.order.filter(i=>!sub.pick.includes(i)),done=sub.res==="ok";
   const slip=()=>{if(!run.mk[pos]){run.mk[pos]=1;miss("make",en,ko)}};
   app.innerHTML=`<div class="wrap">${head(NAME.m,`${pos+1} / ${list.length}`)}
 ${ph?`<figure class="pic"><img src="photos/${ph}.jpg" alt="우리 가족 사진" decoding="async"><figcaption>사진 문제</figcaption></figure>`:""}
-<div class="prompt"><small>${ph?"사진을 보고, 이 뜻이 되도록 영어 단어를 순서대로 눌러요":"이 뜻이 되도록 영어 단어를 순서대로 눌러요"}</small><b>${esc(ko)}</b></div>
-<div class="slot ${sub.res}" id="slot">${sub.pick.length?sub.pick.map(i=>`<button class="tile" data-back="${i}" ${done?"disabled":""}>${esc(wd[i])}</button>`).join(""):'<span class="ph">여기에 단어가 들어와요</span>'}</div>
-<p class="msg ${sub.res}" style="text-align:center">${done?"딩동댕! 정답이에요.":sub.res==="no"?"순서가 조금 달라요. 단어를 눌러서 빼고 다시 해 봐요.":""}</p>
+<div class="prompt"><small>${ph?"사진을 보고, 이 뜻이 되도록 영어 조각을 순서대로 눌러요":"이 뜻이 되도록 영어 조각을 순서대로 눌러요"}</small><b>${esc(ko)}</b></div>
+<div class="slot ${sub.res}" id="slot">${sub.pick.length?sub.pick.map(i=>`<button class="tile" data-back="${i}" ${done?"disabled":""}>${esc(wd[i])}</button>`).join(""):'<span class="ph">여기에 조각이 들어와요</span>'}</div>
+<p class="msg ${sub.res}" style="text-align:center">${done?"딩동댕! 정답이에요.":sub.res==="no"?"순서가 조금 달라요. 조각을 눌러서 빼고 다시 해 봐요.":""}</p>
 <div class="pool">${left.map(i=>`<button class="tile" data-add="${i}">${esc(wd[i])}</button>`).join("")}</div>
 <div class="row">${done?`<button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${pos===list.length-1?"다 했어요":"다음 문장"}</button>`:`<button class="btn" id="hint">힌트 듣기</button><button class="btn" id="clr" ${sub.pick.length?"":"disabled"}>처음부터</button><button class="btn pri" id="chk" ${left.length?"disabled":""}>확인</button>`}</div>
 </div>`;

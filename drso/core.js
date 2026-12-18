@@ -115,6 +115,7 @@ function load() {
   S.look = S.look || null;          // 사진 캐릭터 꾸미기 {pose, hat, eye, hand, bg, word, pet} — 없으면 포즈 고르기부터
   S.lucky = S.lucky || null;        // {month, day, hit, paid}
   S.pass = S.pass || [];            // 쉬어가기를 쓴 날짜 (주 1회)
+  S.sent = S.sent || {};            // 주간 성적표를 아빠한테 보낸 날 {월요일키: 보낸 날}
   if (!S.start) S.start = todayKey();
   return S;
 }
@@ -253,34 +254,60 @@ function loadSignal() {
   return null;
 }
 
-// ───── 아빠에게 보낼 주간 리포트 ─────
+// ───── 아빠에게 보낼 주간 성적표 (카톡으로 보내는 글) ─────
+const WKN = ["일", "월", "화", "수", "목", "금", "토"];
+const mdOf = k => +k.slice(5, 7) + "/" + +k.slice(8, 10);
+function enWeekAvg(days) {
+  const st = readJSON(EN_KEY), v = [];
+  days.forEach(d => { const r = (st.done || {})[d]; if (!r || !r.sc) return;
+    const a = Object.values(r.sc).filter(x => typeof x === "number"); if (a.length) v.push(a.reduce((x, y) => x + y, 0) / a.length); });
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+function weekCoupons(monday) {
+  const end = keyOf(new Date(new Date(monday.replace(/-/g, "/")).getTime() + 6 * 864e5));
+  return S.coupons.filter(c => c.date >= monday && c.date <= end).map(c => { const x = COUPONS.find(k => k.id === c.id); return x ? x.t : c.id; });
+}
 function report() {
-  const w = thisWeek(), q = qzStats(), en = readJSON(EN_KEY);
-  const weak = Object.values(en.weak || {});
+  const w = thisWeek(), q = qzStats(), en = readJSON(EN_KEY), nx = nextRank();
   const L = [];
-  L.push("📋 닥터 소 주간 리포트 (" + todayKey() + ")");
+  L.push("[닥터 소] 소담이 이번 주 (" + mdOf(w.days[0]) + "~" + mdOf(w.days[4]) + ")");
+  const real = w.days.filter(d => !grace(d)), got = real.filter(d => w.all[w.days.indexOf(d)]).length;
+  L.push(w.done ? "이번 주 완주! 🎉" : "완주한 날 " + got + " / " + real.length + "일");
+  L.push("");
+  L.push("요일: 소글리쉬 · 쓰담 · 퀴즈퀴즈");
+  const o = b => b ? "O" : "·";
+  w.days.forEach((d, i) => {
+    let t;
+    if (grace(d)) t = "시작 전";
+    else if (passed(d)) t = "쉬어가기";
+    else if (d > todayKey()) t = "아직";
+    else t = o(w.marks[i]) + " " + o(w.sdm[i]) + " " + o(w.qzm[i]) + (w.all[i] ? "  완료" : "");
+    L.push(WKN[new Date(d.replace(/-/g, "/")).getDay()] + " " + mdOf(d) + "  " + t);
+  });
+  L.push("");
+  const ea = enWeekAvg(w.days);
+  L.push("· 소글리쉬 " + w.count + "일" + (ea != null ? ", 평균 " + ea + "점" : ""));
+  const avg = sdAvgSec(w.monday);
+  L.push("· 쓰담 " + w.sd + "일" + (avg ? ", 평균 " + Math.floor(avg / 60) + "분 " + (avg % 60) + "초" : ""));
+  L.push("· 퀴즈퀴즈 " + w.qz + "일, 누적 사건 " + q.total + "건 (힌트 없이 " + q.clean + "건)");
+  if (w.passUsed) L.push("· 쉬어가기 1번 썼어요");
+  L.push("");
+  L.push("· 등급: " + rankName() + " (완주 " + weeksDone() + "주)" + (nx ? ", " + nx.name + "까지 " + nx.left + "주" : ""));
+  const wc = weekCoupons(w.monday);
+  L.push("· 쿠폰: " + (wc.length ? "이번 주 " + wc.join(", ") + " / " : "") + "모은 쿠폰 " + S.coupons.length + "장");
+  L.push("· 상장 " + S.certs.length + "장" + (certsOwed() ? " (새 상장 받을 차례!)" : ", 다음 상장까지 " + weeksToCert() + "주"));
+  const weak = Object.values(en.weak || {}).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 5).map(x => x.en).filter(Boolean);
+  if (weak.length) L.push("· 영어에서 자주 틀린 것: " + weak.join(", "));
   const sig = loadSignal();
   if (sig) { L.push(""); L.push("⚠ " + sig); }
-  L.push("");
-  L.push("· 등급: " + rankName() + " (완주 " + weeksDone() + "주)");
-  L.push("· 이번 주: " + w.count + "/5일" + (w.done ? " — 완주!" : ""));
-  L.push("· 요일별: " + w.marks.map(m => m ? "O" : "·").join(" "));
-  L.push("· 쓰담: " + w.sd + "/5일 · " + w.sdm.map(m => m ? "O" : "·").join(" "));
-  const kinds = sdKinds(w.monday);
-  if (kinds.length) L.push("· 쓰담 미션: " + kinds.join(", "));
-  const avg = sdAvgSec(w.monday);
-  if (avg) L.push("· 쓰담 평균 " + Math.floor(avg / 60) + "분 " + (avg % 60) + "초");
-  L.push("· 퀴즈퀴즈: " + w.qz + "/5일 · " + w.qzm.map(m => m ? "O" : "·").join(" ") + " (누적 " + q.total + "건, 힌트 없이 " + q.clean + "건)");
-  if (w.passUsed) L.push("· 쉬어가기 1회 사용");
-  L.push("· 쿠폰 " + S.coupons.length + "장, 상장 " + S.certs.length + "장");
-  if (weak.length) {
-    L.push("");
-    L.push("· 자주 틀린 것 " + weak.length + "개:");
-    weak.slice(0, 12).forEach(function (w2) {
-      L.push("   - " + (w2.en || "") + " / " + (w2.ko || "") + " (" + (w2.n || 1) + "회)");
-    });
-  }
-  L.push("");
-  L.push("(이 내용을 그대로 아빠에게 보내 주세요)");
   return L.join("\n");
+}
+// 성적표 보내기 카드: 금요일에 세 개를 다 끝냈거나 주말이면 보인다
+function sendTime() { const g = new Date().getDay(); return PREVIEW || g === 6 || g === 0 || (g === 5 && dayDone(todayKey())); }
+function sentThisWeek() { return S.sent[thisWeek().monday] || null; }
+async function sendReport() {
+  const t = report(), mark = () => { S.sent[thisWeek().monday] = todayKey(); save(); };
+  try { if (navigator.share) { await navigator.share({ text: t }); mark(); return "shared"; } }
+  catch (e) { if (e && e.name === "AbortError") return "cancel"; }
+  try { await navigator.clipboard.writeText(t); mark(); return "copied"; } catch (e) { return "fail"; }
 }
