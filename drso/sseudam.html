@@ -24,6 +24,13 @@ img.ph{width:100%;border-radius:16px;margin:10px 0 4px;display:block}
 .quote{background:#fff2f6;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:10px 12px;font-size:15px;line-height:1.8;margin:10px 0 0}
 textarea{width:100%;height:150px;border:2px solid var(--line);border-radius:16px;padding:12px;font-family:"Noto Sans KR",sans-serif;font-size:16px;line-height:1.8;margin-top:12px;background:var(--card);color:var(--ink)}
 .cnt{text-align:right;font-size:13px;color:var(--mut);margin-top:4px}
+.conds{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f6f4ff}
+.conds p{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.conds label{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 0}
+.conds input{width:22px;height:22px}
+.dot{font-size:14px;margin-top:10px;color:var(--mut)}
+.dot.warn{color:#b7791f}
+.btn:disabled{opacity:.45}
 .btn{font-family:Jua,sans-serif;font-size:19px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:13px 16px;cursor:pointer;width:100%;min-height:54px;margin-top:10px}
 .btn.pri{background:var(--coral);border-color:var(--coral);color:#fff}
 .msg{font-size:15px;line-height:1.7;margin-top:10px;padding:10px 12px;border-radius:12px}
@@ -133,6 +140,17 @@ const TITLE = {
   split: "문장 싹둑", word: "단어 바꿔치기", join: "문장 합체", fix: "한 문장 키우기", rest: "쉬는 날"
 };
 
+// 글감 조건 — 앱이 스스로 못 알아보는 것만 체크 칸으로 (다 체크해야 '다 썼어!'가 눌려요)
+const CONDS = {
+  photo: ["색깔 하나 넣었어", "소리 하나 넣었어", "움직이는 것 하나 넣었어"],
+  noemo: ["본 것을 썼어", "들은 것을 썼어", "한 일을 썼어"]
+};
+// 마침표 점검 — 막지 않고 알려만 줘요
+function dotNote(v) {
+  v = v.trim(); if (!v) return { warn: false, t: "마침표 찍었나요? 문장이 끝날 때마다 '.'을 찍어 줘." };
+  const lines = v.split(/\n+/).map(x => x.trim()).filter(Boolean), miss = lines.filter(x => !/[.!?。…~”"')]$/.test(x)).length;
+  return miss ? { warn: true, t: "마침표 찍었나요? 끝에 '.'이 없는 문장이 " + (miss > 1 ? miss + "줄" : "있어") + ". 한 번만 봐 줘." } : { warn: false, t: "마침표 찍었나요? 좋아, 다 찍었어 ✔" };
+}
 // 그날 글감을 한 줄로 (닥터 소 성적표에 담겨요)
 function topicOf(m) {
   if (m.k === "cont") return m.start;
@@ -244,14 +262,21 @@ ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b
 <div class="box"><span class="tag">${TITLE[m.k]}</span>${prompt(m)}</div>
 <textarea id="t" placeholder="여기에 써 보자"></textarea>
 <div class="cnt" id="c">0자</div>
+${CONDS[m.k] ? `<div class="conds" id="conds"><p>글에 넣었으면 체크! 다 체크하면 '다 썼어!'가 눌려.</p>${CONDS[m.k].map((c, i) => `<label><input type="checkbox" data-c="${i}">${c}</label>`).join("")}</div>` : ""}
+<div class="dot" id="dot"></div>
 <div id="msg"></div>
-<button class="btn pri" id="ok">다 썼어!</button>
+<button class="btn pri" id="ok"${CONDS[m.k] ? " disabled" : ""}>다 썼어!</button>
 <button class="btn" id="list">📖 내 글 모음</button>
 <button class="btn" id="home">닥터 소로 돌아가기</button>`;
   t0 = Date.now(); tries = 0; relaxed = false; errs = [];
   const t = $("t");
-  t.oninput = () => { $("c").textContent = t.value.replace(/\s/g, "").length + "자"; };
+  const dot = () => { const d = dotNote(t.value); $("dot").textContent = d.t; $("dot").className = "dot" + (d.warn ? " warn" : ""); };
+  t.oninput = () => { $("c").textContent = t.value.replace(/\s/g, "").length + "자"; dot(); };
+  dot();
+  const boxes = [...document.querySelectorAll("#conds input")];
+  boxes.forEach(b => b.onchange = () => { $("ok").disabled = !boxes.every(x => x.checked); });
   $("ok").onclick = () => {
+    if (boxes.length && !boxes.every(x => x.checked)) return;
     let err = check(m, t.value);
     if (err) {
       tries++;
