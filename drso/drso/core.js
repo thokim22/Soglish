@@ -10,6 +10,7 @@ const SD_KEY = "sseudam-v1";         // 쓰담
 const SD_NEED = 5;                   // 평일 매일
 const QZ_TOTAL = 20;                 // 퀴즈퀴즈 전체 사건 수 (사건을 추가하면 이 숫자도 올려요)
 const EN_STEPS = ["v", "w", "s", "r", "m"];
+const EN_FIRST = "2026-12-14";      // 소글리쉬 1주차 Day 1
 
 const RANKS = [
   { n: "견습 탐정", need: 0 },
@@ -60,7 +61,8 @@ function readJSON(k) { try { return JSON.parse(localStorage.getItem(k)) || {}; }
 function enDone(dateKey) {
   const st = readJSON(EN_KEY), r = (st.done || {})[dateKey];
   if (!r) return false;
-  return EN_STEPS.every(s => r[s]);
+  // 소글리쉬 첫 수업(12/14)에는 복습 단계가 없다
+  return (dateKey === EN_FIRST ? EN_STEPS.slice(1) : EN_STEPS).every(s => r[s]);
 }
 function enDoneToday() { return enDone(todayKey()); }
 
