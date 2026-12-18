@@ -120,7 +120,7 @@ function goCase(id,replay){
 // ───── 방 ─────
 function goRoom(){
  const c=cur.c,ri=cur.r,room=c.rooms[ri];
- cur.lvl=0;cur.wrong=0;
+ cur.lvl=0;cur.wrong=0;cur.first=null;
  const prog=c.rooms.map((_,i)=>`<span class="${i<ri?"on":i===ri?"now":""}"></span>`).join("");
  root().innerHTML=top(`사건 ${c.id}`,true)+`<main class="wrap">
  <div class="prog">${prog}</div>
@@ -136,7 +136,7 @@ function goRoom(){
  wire();
  root().querySelector('[data-act="hint'+'"]').onclick=showHint;
  const eng=ENG[room.k];
- eng($("pz"),room,{ok:()=>roomOk(),no:m=>roomNo(m)});
+ eng($("pz"),room,{ok:()=>roomOk(),no:(m,a)=>roomNo(m,a)});
  window.scrollTo(0,0);
 }
 function showHint(){
@@ -152,8 +152,9 @@ function showHint(){
  if(cur.lvl>=room.hints.length)b.disabled=true;
  $("hints").lastElementChild.scrollIntoView&&$("hints").lastElementChild.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-function roomNo(msg){
+function roomNo(msg,ans){
  cur.wrong++;
+ if(cur.wrong===1)cur.first=ans!=null?String(ans):(msg||""); // 처음 틀린 답 — 닥터 소 성적표 재료
  $("fb").innerHTML=bubble(5,esc(msg||OOPS[oopsI++%OOPS.length]));
  const pz=$("pz");pz.classList.remove("shake");void pz.offsetWidth;pz.classList.add("shake");
  if(cur.wrong>=2&&cur.lvl<3){const b=root().querySelector('[data-act="hint"]');b&&b.classList.add("pulse")}
@@ -161,7 +162,7 @@ function roomNo(msg){
 function roomOk(){
  const c=cur.c,ri=cur.r,room=c.rooms[ri];
  cur.r=ri+1;
- if(!cur.replay){S.prog[c.id].r=cur.r;save()}
+ if(!cur.replay){const p=S.prog[c.id];p.rm=p.rm||[];p.rm.push({i:ri,k:room.k,t:room.title,w:cur.wrong,f:cur.first,h:cur.lvl});p.r=cur.r;save()}
  const last=cur.r>=c.rooms.length;
  openOv(`<div class="big"><img src="${IMG(2)}" alt=""><div><h2>${PRAISE[praiseI++%PRAISE.length]}</h2></div></div>
  <p>${esc(room.why)}</p>
@@ -196,7 +197,7 @@ function goLock(){
 function solveCase(){
  const c=cur.c;
  let clean=!cur.hint;
- if(!cur.replay){S.solved[c.id]={date:today(),clean};delete S.prog[c.id];save()}
+ if(!cur.replay){S.log=S.log||[];S.log.push({id:c.id,d:today(),rm:(S.prog[c.id]&&S.prog[c.id].rm)||[]});if(S.log.length>200)S.log=S.log.slice(-200);S.solved[c.id]={date:today(),clean};delete S.prog[c.id];save()}
  else if(clean&&S.solved[c.id]&&!S.solved[c.id].clean){S.solved[c.id].clean=true;save()}
  showFile(c.id,true,clean);
 }
@@ -245,7 +246,7 @@ ENG.choice=(el,r,api)=>{
  if(r.chart)h+=chartSvg(r.chart);
  h+=`<div class="q">${esc(r.q)}</div><div class="opts">${r.opts.map((o,i)=>`<button class="opt${o.length<=6?" big":""}" data-i="${i}">${esc(o)}</button>`).join("")}</div>`;
  el.innerHTML=h;
- el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===r.a){b.classList.add("ok");api.ok()}else{b.classList.add("no");api.no()}});
+ el.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i===r.a){b.classList.add("ok");api.ok()}else{b.classList.add("no");api.no(undefined,r.opts[i])}});
 };
 function chartSvg(ch){
  const W=340,H=210,L=40,R=10,T=14,B=34,cols=["#2f6fd6","#e5a823","#c8382f"];
@@ -276,7 +277,7 @@ ENG.order=(el,r,api)=>{
   el.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{picked.push(+b.dataset.i);draw()});
   el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{picked.splice(picked.indexOf(+b.dataset.p),1);draw()});
   el.querySelector('[data-act="clr"]').onclick=()=>{picked.length=0;draw()};
-  el.querySelector('[data-act="chk"]').onclick=()=>{if(picked.every((v,i)=>v===i))api.ok();else{const k=picked.findIndex((v,i)=>v!==i);api.no(`${k+1}번째부터 순서가 달라. 글을 다시 읽어 봐.`)}};
+  el.querySelector('[data-act="chk"]').onclick=()=>{if(picked.every((v,i)=>v===i))api.ok();else{const k=picked.findIndex((v,i)=>v!==i);api.no(`${k+1}번째부터 순서가 달라. 글을 다시 읽어 봐.`,picked.map(i=>r.items[i]).join(" → "))}};
  };draw();
 };
 
@@ -287,7 +288,7 @@ ENG.sort=(el,r,api)=>{
   el.innerHTML=`<div class="q">${esc(r.q)}</div>${r.items.map((it,i)=>`<div class="sortitem"><div>${esc(it[0])}</div><div class="row">${r.bins.map((b,j)=>`<button class="${pick[i]===j?"on":""}" data-i="${i}" data-j="${j}">${esc(b)}</button>`).join("")}</div></div>`).join("")}
   <div class="toolbar"><button class="btn" data-act="chk" ${pick.includes(-1)?"disabled":""}>확인</button></div>`;
   el.querySelectorAll("[data-j]").forEach(b=>b.onclick=()=>{pick[+b.dataset.i]=+b.dataset.j;draw()});
-  el.querySelector('[data-act="chk"]').onclick=()=>{const bad=r.items.filter((it,i)=>pick[i]!==it[1]).length;bad?api.no(`${bad}개가 아직 제자리가 아니야. 다시 살펴봐.`):api.ok()};
+  el.querySelector('[data-act="chk"]').onclick=()=>{const bad=r.items.filter((it,i)=>pick[i]!==it[1]).length;bad?api.no(`${bad}개가 아직 제자리가 아니야. 다시 살펴봐.`,r.items.map((it,i)=>pick[i]!==it[1]?`‘${it[0]}’를 ${r.bins[pick[i]]}(으)로`:null).filter(Boolean).join(", ")):api.ok()};
  };draw();
 };
 

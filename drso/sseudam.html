@@ -133,6 +133,17 @@ const TITLE = {
   split: "문장 싹둑", word: "단어 바꿔치기", join: "문장 합체", fix: "한 문장 키우기", rest: "쉬는 날"
 };
 
+// 그날 글감을 한 줄로 (닥터 소 성적표에 담겨요)
+function topicOf(m) {
+  if (m.k === "cont") return m.start;
+  if (m.k === "split") return m.src;
+  if (m.k === "word") return '"' + m.vague.w + '" 안 쓰고 바꾸기: ' + m.vague.s;
+  if (m.k === "join") return m.join.join(" ");
+  if (m.k === "fix") return cur.base ? "키운 글(" + cur.base.d + "): " + cur.base.t : "";
+  if (m.k === "noemo") return "사진 " + (m.photo || "") + ", 감정 낱말 금지";
+  if (m.k === "photo") return "사진 " + (m.photo || "") + ", 색깔·소리·움직임 넣기";
+  return "";
+}
 function prompt(m) {
   if (m.k === "photo") return `<p class="q">너만 본 장면이야. 못 본 사람한테 진술해 줘.</p>
 <p class="rule">세 문장으로. 탐정은 꼼꼼해야 하니까 <b>색깔 하나</b>, <b>소리 하나</b>, <b>움직이는 것 하나</b>는 꼭 넣어야 해.</p>
@@ -200,7 +211,7 @@ function check(m, t) {
   return null;
 }
 
-let cur = null, t0 = 0, tries = 0, relaxed = false;
+let cur = null, t0 = 0, tries = 0, relaxed = false, errs = [];
 
 function render() {
   const m = cur.m, todayDone = S.entries.some(e => e.d === todayKey());
@@ -237,13 +248,14 @@ ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b
 <button class="btn pri" id="ok">다 썼어!</button>
 <button class="btn" id="list">📖 내 글 모음</button>
 <button class="btn" id="home">닥터 소로 돌아가기</button>`;
-  t0 = Date.now(); tries = 0; relaxed = false;
+  t0 = Date.now(); tries = 0; relaxed = false; errs = [];
   const t = $("t");
   t.oninput = () => { $("c").textContent = t.value.replace(/\s/g, "").length + "자"; };
   $("ok").onclick = () => {
     let err = check(m, t.value);
     if (err) {
       tries++;
+      if (errs.length < 3) errs.push(String(err).replace(/<[^>]*>/g, ""));   // 닥터 소 성적표 재료: 어디서 막혔는지
       if (tries >= 3 && !relaxed) {
         relaxed = true;
         err = check(m, t.value);
@@ -251,7 +263,7 @@ ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b
         else { $("msg").innerHTML = hintBox(`${err}<br><b>기준을 조금 낮췄어.</b> 한 번만 더 해 보자!`); return; }
       } else { $("msg").innerHTML = hintBox(err); return; }
     } else { $("msg").innerHTML = ""; }
-    S.entries.push({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries });
+    S.entries.push({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries, q: topicOf(m), e: errs.slice() });
     save();
     $("app").innerHTML = `<h1>쓰담</h1>
 <div class="box done">${mas("🎉")}<div class="t">잘 썼어!</div>

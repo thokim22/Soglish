@@ -395,12 +395,15 @@ async function flush(){
   finally{flushing=false}
 }
 window.addEventListener("online",flush);
-function logStep(i,id,score,x){
+// 틀린 문제에서 소담이가 고른(말한) 답 — 닥터 소 성적표의 선생님 평가 재료 (2026-12-18부터 쌓임)
+function note(o){if(run.ans&&run.ans.length<30)run.ans.push(o)}
+function logStep(i,id,score,x,ans){
   x=[...new Set(x)].slice(0,20);
   const e={d:i==null?null:keyOf(dateOf(i)),at:keyOf(today()),l:i==null?null:lno(i),st:id,sc:score,x};
+  if(ans&&ans.length)e.a=ans.slice(0,30);
   st.log.push(e);if(st.log.length>500)st.log=st.log.slice(-500);save();
   const a=outbox();
-  a.push({v:2,kid:"sodam",day:e.d,doneDay:e.at,at:new Date().toISOString(),lesson:e.l,week:i==null?null:weekOf(i),round:i==null?null:roundOf(i),theme:i==null?"":les(i).t,step:id,stepName:NAME[id],score,wrong:x,steps:i==null?0:stepIds(i).length,done:i==null?0:stepIds(i).filter(s=>rec(i)[s]).length});
+  a.push({v:2,kid:"sodam",day:e.d,doneDay:e.at,at:new Date().toISOString(),lesson:e.l,week:i==null?null:weekOf(i),round:i==null?null:roundOf(i),theme:i==null?"":les(i).t,step:id,stepName:NAME[id],score,wrong:x,answers:e.a||[],steps:i==null?0:stepIds(i).length,done:i==null?0:stepIds(i).filter(s=>rec(i)[s]).length});
   setOut(a);flush();
 }
 
@@ -619,7 +622,7 @@ ${w.wrong.length?`<div class="box"><b>이번 주에 틀린 것</b><div class="ch
   hookBack();
 }
 
-function go(v,opt){view=v;pos=0;sub={};run={known:[],rs:[],qbad:[],mk:[],rv:[]};practice=!!(opt&&opt.practice);back=(opt&&opt.from)||"home";
+function go(v,opt){view=v;pos=0;sub={};run={known:[],rs:[],qbad:[],mk:[],rv:[],ans:[]};practice=!!(opt&&opt.practice);back=(opt&&opt.from)||"home";
   if(v==="m")setupMake();
   render();window.scrollTo(0,0);
   if(v==="w")speak(L().w[0].split("|")[0]);
@@ -631,8 +634,8 @@ function finish(id){
   if(id==="r"){const q=lz.r.q;score=pct(q.length-q.filter((_,j)=>run.qbad[j]).length,q.length);x=q.filter((_,j)=>run.qbad[j]).map(z=>z[0])}
   if(id==="m"){const l=lz.m;score=pct(l.length-l.filter((_,j)=>run.mk[j]).length,l.length);x=l.filter((_,j)=>run.mk[j]).map(s=>s.split("|")[0])}
   if(id==="v"){const n=run.rv.length;score=n?pct(run.rv.filter(o=>o.ok).length,n):null;x=run.rv.filter(o=>!o.ok).map(o=>o.en)}
-  if(practice){logStep(null,"p",score,x);const b=back;practice=false;view=b;render();window.scrollTo(0,0);toast(score!=null?`복습 끝! ${score}점`:"복습 끝!");return}
-  const i=curIdx();mark(i,id,score);logStep(i,id,score,x);
+  if(practice){logStep(null,"p",score,x,run.ans);const b=back;practice=false;view=b;render();window.scrollTo(0,0);toast(score!=null?`복습 끝! ${score}점`:"복습 끝!");return}
+  const i=curIdx();mark(i,id,score);logStep(i,id,score,x,run.ans);
   view="home";render();window.scrollTo(0,0);
   toast(full(i)?"오늘 수업 완료! 최고예요":score!=null?`${NAME[id]} 끝! ${score}점`:`${NAME[id]} 끝! 잘했어요`);
 }
@@ -666,7 +669,7 @@ function review(){
 ${done?`<div class="row"><button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${last?"다 했어요":"다음"}</button></div>`:""}
 </div>`;
   app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
-    const j=+b.dataset.o,ok=it.opts[j]===it.en;sub.a=j;run.rv.push({ok,en:it.en});
+    const j=+b.dataset.o,ok=it.opts[j]===it.en;sub.a=j;run.rv.push({ok,en:it.en});if(!ok)note({q:it.ko,a:it.opts[j],c:it.en});
     if(it.key){ok?hit(it.key):miss(st.weak[it.key]?st.weak[it.key].t:(it.kind==="word"?"word":"make"),it.en,it.ko)}else if(!ok)miss("word",it.en,it.ko);
     render();speak(it.en);
   });
@@ -717,7 +720,7 @@ ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICER
   const $=id=>document.getElementById(id);
   const step=()=>{
     sub.n=(sub.n||0)+1;
-    if(sub.n>=3){const c=run.cur;run.rs.push({en,best:c.best,fail:c.fail,red:c.red});if(c.fail>=2)miss("say",en,ko);run.cur=null;
+    if(sub.n>=3){const c=run.cur;run.rs.push({en,best:c.best,fail:c.fail,red:c.red});if(c.heard)note({q:en,a:c.heard,sc:Math.round((c.best||0)*100)});if(c.fail>=2)miss("say",en,ko);run.cur=null;
       if(pos===list.length-1)return finish("s");pos++;sub={heard:1};render();toast("좋아요! 다음 문장");speak(list[pos].split("|")[0]);return}
     render();
   };
@@ -737,7 +740,7 @@ ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICER
       for(const a of alts){const m=match(en,a);if(!best||m.score>best.score)best=Object.assign(m,{text:a})}
       sub.listening=0;sub.err=null;sub.res=best;
       const c=run.cur||(run.cur={best:null,fail:0,red:[]});if(c.best==null)c.best=best.score;
-      if(best.score>=PASS)step();else{c.fail++;best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
+      if(best.score>=PASS)step();else{c.fail++;if(!c.heard)c.heard=best.text;best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
     r.onerror=e=>{sub.listening=0;sub.err=e.error||"x";render()};
     r.onend=()=>{if(sub.listening){sub.listening=0;if(!got&&!sub.err)sub.err="no-speech";render()}};
     try{r.start();sub.listening=1;sub.err=null;sub.res=null;render()}catch(e){sub.err="x";render()}
@@ -763,7 +766,7 @@ ${r.q.map((q,i)=>{const o=q[1].split("|");return `<div class="q"><h3>${i+1}. ${e
   app.querySelectorAll(".sn").forEach(el=>el.onclick=()=>{app.querySelectorAll(".sn").forEach(x=>x.classList.remove("on"));el.classList.add("on");speak(ss[+el.dataset.s],true)});
   app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
     const q=+b.dataset.q,o=+b.dataset.o;if(sub.ok[q])return;
-    if(o===r.q[q][2]){sub.ok[q]=1;sub.bad[q]=null}else{sub.bad[q]=o;run.qbad[q]=1}
+    if(o===r.q[q][2]){sub.ok[q]=1;sub.bad[q]=null}else{const op=r.q[q][1].split("|");if(!run.qbad[q])note({q:r.q[q][0],a:op[o],c:op[r.q[q][2]]});sub.bad[q]=o;run.qbad[q]=1}
     const y=window.scrollY;render();window.scrollTo(0,y);
   });
   document.getElementById("dn").onclick=()=>{if(all)finish("r")};
@@ -811,9 +814,9 @@ ${ph?`<figure class="pic"><img src="photos/${ph}.jpg" alt="우리 가족 사진"
     $("sp").onclick=()=>speak(en);
     $("nx").onclick=()=>{if(pos===list.length-1)return finish("m");pos++;setupMake();render()};
   }else{
-    $("hint").onclick=()=>{slip();speak(en,true)};
+    $("hint").onclick=()=>{if(!run.mk[pos])note({q:ko,a:"(힌트 들음)",c:en});slip();speak(en,true)};
     $("clr").onclick=()=>{sub.pick=[];sub.res="";render()};
-    $("chk").onclick=()=>{const ok=sub.pick.map(i=>wd[i]).join(" ")===en;if(!ok)slip();sub.res=ok?"ok":"no";render();if(ok)speak(en)};
+    $("chk").onclick=()=>{const ok=sub.pick.map(i=>wd[i]).join(" ")===en;if(!ok){if(!run.mk[pos])note({q:ko,a:sub.pick.map(i=>wd[i]).join(" / "),c:en});slip()}sub.res=ok?"ok":"no";render();if(ok)speak(en)};
   }
   hookBack();
 }

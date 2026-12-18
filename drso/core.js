@@ -269,13 +269,128 @@ function weekCoupons(monday) {
   const end = keyOf(new Date(new Date(monday.replace(/-/g, "/")).getTime() + 6 * 864e5));
   return S.coupons.filter(c => c.date >= monday && c.date <= end).map(c => { const x = COUPONS.find(k => k.id === c.id); return x ? x.t : c.id; });
 }
+// ── 선생님 평가용 재료 ──
+// 쓰담 글감 되살리기 (sseudam.html과 같은 목록·같은 규칙 — 12/18 전 기록에는 글감이 저장돼 있지 않아서)
+const SD_STARTS = [
+  "교실 문을 열었는데, 아무도 없었다.", "가방을 열어 보니 내 것이 아니었다.",
+  "그날 아침, 우리 집 베란다에 모르는 고양이가 앉아 있었다.", "엘리베이터가 7층에서 멈춰 섰다.",
+  "책상 서랍에서 낡은 편지 한 장이 나왔다.", "학교 가는 길에 똑같은 간판을 두 번 봤다.",
+  "할머니가 '이건 비밀이야' 하고 상자를 주셨다.", "우산을 폈는데 안에서 쪽지가 떨어졌다."
+];
+const SD_VAGUE = [["좋다", "오늘은 날씨가 좋다."], ["많다", "운동장에 사람이 많다."], ["크다", "우리 학교 운동장은 크다."], ["예쁘다", "언니 머리핀이 예쁘다."], ["힘들다", "체육 시간이 힘들다."]];
+const SD_JOINS = [["비가 왔다.", "그래서 운동장에 못 나갔다."], ["동생이 울었다.", "그래서 내가 사탕을 줬다."], ["늦잠을 잤다.", "그래서 아침을 못 먹었다."], ["친구가 이사를 간다.", "그래서 어제 같이 사진을 찍었다."]];
+const SD_TITLE = { photo: "목격자 진술", noemo: "금지어 지뢰밭", cont: "다음 화는 내가", split: "문장 싹둑", word: "단어 바꿔치기", join: "문장 합체", fix: "한 문장 키우기" };
+function sdHash(s) { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h; }
+function sdTopic(e, all) {
+  if (e.q) return e.q;
+  if (e.k === "cont") return SD_STARTS[sdHash(e.d) % SD_STARTS.length];
+  if (e.k === "word") { const v = SD_VAGUE[sdHash(e.d) % SD_VAGUE.length]; return '"' + v[0] + '" 안 쓰고 바꾸기: ' + v[1]; }
+  if (e.k === "join") return SD_JOINS[sdHash(e.d) % SD_JOINS.length].join(" ");
+  if (e.k === "split") {
+    const before = all.slice(0, all.indexOf(e)).reverse();
+    for (const x of before) { const ss = (x.t || "").split(/[.!?\n]+/).map(s => s.trim()).filter(s => s.length > 1).sort((a, b) => b.length - a.length); if (ss[0] && ss[0].length > 18) return ss[0]; }
+    return "오늘 학교에서 친구랑 놀다가 넘어졌는데 무릎이 까져서 보건실에 갔는데 선생님이 약을 발라주셔서 괜찮아졌다.";
+  }
+  if (e.k === "fix") { const b = all.find(x => x.d === e.b && x.k !== "fix"); return b ? "키운 글(" + mdOf(b.d) + "): " + b.t : "지난 글 하나 고르기"; }
+  if (e.k === "noemo") return "사진(" + (e.p || "?") + "), 감정 낱말 금지";
+  if (e.k === "photo") return "사진(" + (e.p || "?") + "), 색깔·소리·움직임 넣기";
+  return "";
+}
+const EN_NAME = { v: "복습", w: "단어", s: "말하기", r: "읽기", m: "문장 만들기" };
+const QZ_ROOM = ["읽기 단서", "머리 퍼즐", "추리", "마지막 추리"];
+const AFTER = "12/18";               // 고른 답·힌트 단계·글감 기록을 쌓기 시작한 날
+const cut = (s, n) => { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "…" : s; };
+const dayLabel = d => WKN[new Date(d.replace(/-/g, "/")).getDay()] + " " + mdOf(d);
+
+function enSection(w) {
+  const st = readJSON(EN_KEY), log = st.log || [], L = [];
+  let any = false, withA = false;
+  w.days.forEach(d => {
+    const es = log.filter(e => e.d === d);
+    if (!es.length) return;
+    any = true;
+    const last = {};                 // 단계별로 마지막 기록
+    es.forEach(e => { last[e.st] = e; });
+    const ids = EN_STEPS.filter(s => last[s]);
+    const l = es.find(e => e.l != null);
+    L.push(dayLabel(d) + (l ? " (Day " + l.l + ")" : "") + "  " + ids.map(s => EN_NAME[s] + " " + (last[s].sc == null ? "-" : last[s].sc)).join(" · "));
+    ids.forEach(s => {
+      const e = last[s], a = e.a || [];
+      if (a.length) withA = true;
+      if (s === "w") { if (e.x && e.x.length) L.push("  - 단어 모른다고 한 것: " + e.x.join(", ")); return; }
+      if (a.length) {
+        a.forEach(o => {
+          if (s === "s") L.push("  - 말하기 \"" + cut(o.q, 60) + "\" → 들린 말 \"" + cut(o.a, 60) + "\"" + (o.sc != null ? " (" + o.sc + "점)" : ""));
+          else if (s === "m") L.push("  - 문장 \"" + cut(o.q, 40) + "\" → " + (o.a === "(힌트 들음)" ? "힌트 먼저 들음" : "처음 놓은 순서 \"" + cut(o.a, 70) + "\"") + " / 정답 \"" + cut(o.c, 70) + "\"");
+          else L.push("  - " + EN_NAME[s] + " \"" + cut(o.q, 60) + "\" → 고른 답 \"" + cut(o.a, 50) + "\" / 정답 \"" + cut(o.c, 50) + "\"");
+        });
+        if (s === "s" && e.x && e.x.length) L.push("    빨간 단어: " + e.x.join(", "));
+      } else if (e.x && e.x.length) {
+        const lab = { v: "복습에서 틀린 것", s: "말하기 빨간 단어", r: "읽기 틀린 문제", m: "문장 만들기 틀린 것" }[s];
+        L.push("  - " + lab + ": " + e.x.map(x => cut(x, 60)).join(" / "));
+      }
+    });
+  });
+  const prac = log.filter(e => e.d == null && e.at >= w.days[0] && e.at <= w.days[4] && ((e.a && e.a.length) || (e.x && e.x.length)));
+  prac.forEach(e => {
+    L.push(dayLabel(e.at) + " 자유 복습 " + (e.sc == null ? "" : e.sc + "점"));
+    if (e.a && e.a.length) { withA = true; e.a.forEach(o => L.push("  - \"" + cut(o.q, 50) + "\" → 고른 답 \"" + cut(o.a, 40) + "\" / 정답 \"" + cut(o.c, 40) + "\"")); }
+    else L.push("  - 틀린 것: " + e.x.map(x => cut(x, 50)).join(" / "));
+  });
+  if (!any && !prac.length) L.push("이번 주 기록 없음");
+  else if (!withA) L.push("※ 틀린 문제에서 고른 답은 " + AFTER + "부터 쌓여요. 이 주는 틀린 항목만 있어요.");
+  return L;
+}
+function qzCase(id) { const C = (typeof window !== "undefined" && window.CASES) || null; return C ? C.find(c => c.id === id) : null; }
+function qzSection(w) {
+  const Q = readJSON(QZ_KEY), sv = Q.solved || {}, log = Q.log || [], L = [];
+  const ids = Object.keys(sv).map(Number).filter(i => sv[i] && w.days.includes(sv[i].date)).sort((a, b) => sv[a].date < sv[b].date ? -1 : sv[a].date > sv[b].date ? 1 : a - b);
+  let withLog = false;
+  ids.forEach(id => {
+    const c = qzCase(id), rec = sv[id], lg = log.filter(x => x.id === id).pop();
+    L.push(dayLabel(rec.date) + " 사건 " + id + (c ? " 「" + c.title + "」" : "") + (c && c.boss ? " (보스)" : "") + " · " + (rec.clean ? "힌트 없이 해결" : "힌트 쓰고 해결"));
+    if (lg && lg.rm && lg.rm.length) {
+      withLog = true;
+      lg.rm.forEach(r => {
+        const room = c && c.rooms[r.i], kind = QZ_ROOM[r.i] || "방";
+        const q = room ? (room.q || room.lead || "") : "";
+        let line = "  - " + kind + " 「" + (r.t || (room && room.title) || "") + "」";
+        if (!r.w && !r.h) { L.push(line + ": 한 번에 맞힘"); return; }
+        line += ": " + (r.w ? r.w + "번 틀림" : "안 틀림") + (r.h ? ", 힌트 " + r.h + "단계" : "");
+        L.push(line);
+        if (r.w && (q || r.f)) L.push("    " + [q ? "질문: " + cut(q, 70) : "", r.f ? "처음 답: \"" + cut(r.f, 70) + "\"" : ""].filter(Boolean).join(" / "));
+      });
+    } else if (c) {
+      L.push("  방: " + c.rooms.map((r, i) => (QZ_ROOM[i] || "방") + "(" + cut(r.title, 18) + ")").join(" · "));
+    }
+  });
+  if (!ids.length) L.push("이번 주 해결한 사건 없음");
+  else if (!withLog) L.push("※ 방별 틀린 답·힌트 단계는 " + AFTER + "부터 쌓여요. 이 주는 사건·방 종류·힌트를 썼는지만 있어요.");
+  return L;
+}
+function sdSection(w) {
+  const St = readJSON(SD_KEY), all = St.entries || [], L = [];
+  const span = w.days.slice(); const sat = new Date(w.monday.replace(/-/g, "/")); sat.setDate(sat.getDate() + 5); span.push(keyOf(sat));
+  const es = all.filter(e => span.includes(e.d));
+  let withE = false;
+  es.forEach(e => {
+    const sec = e.s ? Math.floor(e.s / 60) + "분 " + (e.s % 60) + "초" : "";
+    L.push(dayLabel(e.d) + " " + (SD_TITLE[e.k] || e.k) + (sec ? " · " + sec : "") + (e.n ? " · 다시 쓰기 " + e.n + "번" : " · 한 번에 통과"));
+    const tp = sdTopic(e, all);
+    if (tp) L.push("  글감: " + tp);
+    if (e.e) { withE = true; if (e.e.length) L.push("  막힌 곳: " + e.e.join(" / ")); }
+    L.push("  쓴 글: " + (e.t || "(빈 글)"));
+  });
+  if (!es.length) L.push("이번 주 쓴 글 없음");
+  else if (!withE && es.some(e => e.n)) L.push("※ 다시 쓰기 때 어디서 막혔는지는 " + AFTER + "부터 쌓여요.");
+  return L;
+}
 function report() {
   const w = thisWeek(), q = qzStats(), en = readJSON(EN_KEY), nx = nextRank();
   const L = [];
   L.push("[닥터 소] 소담이 이번 주 (" + mdOf(w.days[0]) + "~" + mdOf(w.days[4]) + ")");
   const real = w.days.filter(d => !grace(d)), got = real.filter(d => w.all[w.days.indexOf(d)]).length;
   L.push(w.done ? "이번 주 완주! 🎉" : "완주한 날 " + got + " / " + real.length + "일");
-  L.push("");
   L.push("요일: 소글리쉬 · 쓰담 · 퀴즈퀴즈");
   const o = b => b ? "O" : "·";
   w.days.forEach((d, i) => {
@@ -284,28 +399,30 @@ function report() {
     else if (passed(d)) t = "쉬어가기";
     else if (d > todayKey()) t = "아직";
     else t = o(w.marks[i]) + " " + o(w.sdm[i]) + " " + o(w.qzm[i]) + (w.all[i] ? "  완료" : "");
-    L.push(WKN[new Date(d.replace(/-/g, "/")).getDay()] + " " + mdOf(d) + "  " + t);
+    L.push(dayLabel(d) + "  " + t);
   });
-  L.push("");
-  const ea = enWeekAvg(w.days);
-  L.push("· 소글리쉬 " + w.count + "일" + (ea != null ? ", 평균 " + ea + "점" : ""));
-  const avg = sdAvgSec(w.monday);
-  L.push("· 쓰담 " + w.sd + "일" + (avg ? ", 평균 " + Math.floor(avg / 60) + "분 " + (avg % 60) + "초" : ""));
-  L.push("· 퀴즈퀴즈 " + w.qz + "일, 누적 사건 " + q.total + "건 (힌트 없이 " + q.clean + "건)");
-  if (w.passUsed) L.push("· 쉬어가기 1번 썼어요");
-  L.push("");
-  L.push("· 등급: " + rankName() + " (완주 " + weeksDone() + "주)" + (nx ? ", " + nx.name + "까지 " + nx.left + "주" : ""));
+  const ea = enWeekAvg(w.days), avg = sdAvgSec(w.monday);
+  L.push("소글리쉬 " + w.count + "일" + (ea != null ? "(평균 " + ea + "점)" : "") + " · 쓰담 " + w.sd + "일" + (avg ? "(평균 " + Math.floor(avg / 60) + "분)" : "") + " · 퀴즈퀴즈 " + w.qz + "일(누적 " + q.total + "건)");
   const wc = weekCoupons(w.monday);
-  L.push("· 쿠폰: " + (wc.length ? "이번 주 " + wc.join(", ") + " / " : "") + "모은 쿠폰 " + S.coupons.length + "장");
-  L.push("· 상장 " + S.certs.length + "장" + (certsOwed() ? " (새 상장 받을 차례!)" : ", 다음 상장까지 " + weeksToCert() + "주"));
-  const weak = Object.values(en.weak || {}).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 5).map(x => x.en).filter(Boolean);
-  if (weak.length) L.push("· 영어에서 자주 틀린 것: " + weak.join(", "));
+  L.push(rankName() + (nx ? "(" + nx.name + "까지 " + nx.left + "주)" : "") + " · 쿠폰 " + (wc.length ? "이번 주 " + wc.join(", ") : "모은 것 " + S.coupons.length + "장") + " · 상장 " + S.certs.length + "장" + (w.passUsed ? " · 쉬어가기 1번" : ""));
   const sig = loadSignal();
-  if (sig) { L.push(""); L.push("⚠ " + sig); }
+  if (sig) L.push("⚠ " + sig);
+  L.push("");
+  L.push("━━ 소글리쉬 ━━");
+  L.push(...enSection(w));
+  const weak = Object.values(en.weak || {}).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 5).map(x => x.en).filter(Boolean);
+  if (weak.length) L.push("자주 틀리는 것(누적): " + weak.join(", "));
+  L.push("");
+  L.push("━━ 퀴즈퀴즈 ━━");
+  L.push(...qzSection(w));
+  L.push("");
+  L.push("━━ 쓰담 ━━");
+  L.push(...sdSection(w));
   return L.join("\n");
 }
 // 성적표 보내기 카드: 금요일에 세 개를 다 끝냈거나 주말이면 보인다
-function sendTime() { const g = new Date().getDay(); return PREVIEW || g === 6 || g === 0 || (g === 5 && dayDone(todayKey())); }
+// 이미 보낸 주라면 금요일에도 '다시 보내기'가 늘 보인다
+function sendTime() { const g = new Date().getDay(); return PREVIEW || g === 6 || g === 0 || (g === 5 && (dayDone(todayKey()) || !!sentThisWeek())); }
 function sentThisWeek() { return S.sent[thisWeek().monday] || null; }
 async function sendReport() {
   const t = report(), mark = () => { S.sent[thisWeek().monday] = todayKey(); save(); };
