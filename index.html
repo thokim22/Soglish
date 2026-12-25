@@ -105,6 +105,7 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-
 .tip{color:var(--mut);font-size:14px;margin:10px 0 0}
 .q{margin-top:18px}
 .q h3{font-size:18px;margin:0 0 8px;font-weight:700}
+.spword{margin:18px 0 10px;text-align:center;font-size:40px;font-weight:700;letter-spacing:2px;font-family:ui-monospace,Menlo,monospace}.spword .blank{display:inline-block;min-width:.8em;border-bottom:4px solid #2f5fb3;color:#2f5fb3}.spword .blank.ok{color:#1f8a4c;border-color:#1f8a4c}.spword .blank.no{color:#c0392b;border-color:#c0392b}.spopts .opt{font-size:26px;font-weight:700}
 .order{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#eaf1fd;font-size:15px;line-height:1.8;text-align:center}.order b{margin-right:6px}.order span{display:inline-block;background:#fff;border-radius:8px;padding:0 8px;margin:0 3px;font-weight:700;color:#2f5fb3}.order small{display:block;font-size:13px;color:#555}.tile .tl{display:block;font-style:normal;font-size:11px;color:#2f5fb3;font-weight:700}
 .teach{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fff7e6;text-align:center}.teach b{display:block;font-size:24px}.teach span{display:block;font-size:16px;margin-top:2px}.teach p{margin:8px 0 0;font-size:15px;font-style:italic}.teach small{display:block;margin-top:8px;color:#8a6d3b}
 .part.off{opacity:.3}.part.on{font-weight:700}.parts{margin:6px 0 0;font-size:13px;color:#2f5fb3;font-weight:700}
@@ -331,11 +332,13 @@ const CK_NO='<svg class="o" viewBox="0 0 34 34" fill="none" stroke="currentColor
 const CK_YES='<svg class="y" viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M10 17.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR='<svg viewBox="0 0 72 72"><path d="M36 6l8.8 18.6 20.2 2.6-14.8 14 3.8 20L36 51.4 18 61.2l3.8-20L7 27.2l20.2-2.6z" fill="#ffd23f" stroke="#f08a00" stroke-width="3" stroke-linejoin="round"/><circle cx="29" cy="34" r="3" fill="#1d1b33"/><circle cx="43" cy="34" r="3" fill="#1d1b33"/><path d="M29 42q7 6 14 0" fill="none" stroke="#1d1b33" stroke-width="3" stroke-linecap="round"/></svg>';
 IC.v='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M26 16a10 10 0 1 1-3-7.1"/><path d="M26 4.5v6.5h-6.5"/></svg>';
-const ORDER=["v","w","s","r","m"];
-const STEPS={v:["복습하기","지난 단어와 틀린 것 다시 떠올리기"],w:["단어 카드","새 단어 4개와 학원에서 배운 단어 2개"],s:["듣고 따라하기","긴 문장 3개, 세 번씩 따라 말하기"],r:["읽기","이야기 읽고 영어 문제 4개 풀기"],m:["문장 만들기","단어 블록 순서 맞추기 3개, 가족 사진 문제 4~5개"]};
-const NAME={v:"복습하기",w:"단어 카드",s:"듣고 따라하기",r:"읽기",m:"문장 만들기",p:"복습 연습"};
-const AREA={v:"기억하기",w:"단어 뜻",s:"발음",r:"읽기",m:"문장 순서"};
-const CLS={v:"cv",w:"c0",s:"c1",r:"c2",m:"c3"};
+const ORDER=["v","w","c","s","r","m"];
+const C_FROM="2026-12-28"; // 철자 채우기는 이 날 수업부터 (지난 수업 완료 기록은 그대로)
+IC.c='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24l5-15 5 15M7 19h6"/><path d="M19 24h8"/><path d="M22 9l4 4-7 7"/></svg>';
+const STEPS={v:["복습하기","지난 단어와 틀린 것 다시 떠올리기"],w:["단어 카드","새 단어 4개와 학원에서 배운 단어 2개"],c:["철자 채우기","빈칸에 들어갈 글자 고르기 8문제"],s:["듣고 따라하기","긴 문장 3개, 세 번씩 따라 말하기"],r:["읽기","이야기 읽고 영어 문제 4개 풀기"],m:["문장 만들기","단어 블록 순서 맞추기 3개, 가족 사진 문제 4~5개"]};
+const NAME={v:"복습하기",w:"단어 카드",c:"철자 채우기",s:"듣고 따라하기",r:"읽기",m:"문장 만들기",p:"복습 연습"};
+const AREA={v:"기억하기",w:"단어 뜻",c:"철자",s:"발음",r:"읽기",m:"문장 순서"};
+const CLS={v:"cv",w:"c0",c:"c2",s:"c1",r:"c2",m:"c3"};
 const WK=["일","월","화","수","목","금","토"];
 const LS="kidEnglish.v1",OUT="kidEnglish.outbox";
 const app=document.getElementById("app");
@@ -361,7 +364,7 @@ const les=i=>D[mod(i)];
 const lno=i=>mod(i)+1;
 const weekOf=i=>Math.floor(mod(i)/5)+1;
 const roundOf=i=>Math.floor(i/NL)+1;
-const stepIds=i=>i>0?ORDER:ORDER.slice(1);
+const stepIds=i=>ORDER.filter(s=>!(s==="v"&&i===0)&&!(s==="c"&&keyOf(dateOf(i))<C_FROM));
 
 let st={done:{},weak:{},log:[]},sel=null,view="home",pos=0,sub={},run={},practice=false,back="home";
 function load(){try{const s=JSON.parse(localStorage.getItem(LS)||"null");if(s&&s.done)st=s}catch(e){}st.weak=st.weak||{};st.log=st.log||[]}
@@ -458,9 +461,9 @@ const MICERR={"not-allowed":"마이크 사용이 막혀 있어요. 브라우저 
 let tt;function toast(m){toastEl.textContent=m;toastEl.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove("on"),2200)}
 
 // ---- 경단 접시 ----
-const CAKE={v:["#a8cf8a","#7ea862"],w:["#f58fab","#d9667f"],s:["#f6dc5c","#d1b52f"],r:["#b49ad6","#8c70b3"],m:["#f7f4ef","#d8cfc2"]};
+const CAKE={c:["#9fd8c4","#5fae94"],v:["#a8cf8a","#7ea862"],w:["#f58fab","#d9667f"],s:["#f6dc5c","#d1b52f"],r:["#b49ad6","#8c70b3"],m:["#f7f4ef","#d8cfc2"]};
 function plate(r,ids){
-  const k=ids.length,sp=k===5?60:68,R=k===5?25:27,x0=180-sp*(k-1)/2,n=ids.filter(id=>r[id]).length;
+  const k=ids.length,sp=k>=6?56:k===5?60:68,R=k>=6?23:k===5?25:27,x0=180-sp*(k-1)/2,n=ids.filter(id=>r[id]).length;
   const balls=ids.map((id,j)=>{const x=x0+j*sp,c=CAKE[id];
     return r[id]?`<g><ellipse cx="${x}" cy="112" rx="${R}" ry="7" fill="#000" opacity=".35"/><circle cx="${x}" cy="90" r="${R}" fill="${c[0]}"/><path d="M${x-R} 90a${R} ${R} 0 0 0 ${2*R} 0a${R} ${Math.round(R*.66)} 0 0 1-${2*R} 0z" fill="${c[1]}" opacity=".55"/><ellipse cx="${x-9}" cy="78" rx="9" ry="6" fill="#fff" opacity=".65"/></g>`
       :`<circle cx="${x}" cy="90" r="${R-2}" fill="none" stroke="#8a8590" stroke-width="2.5" stroke-dasharray="5 6"/>`}).join("");
@@ -631,10 +634,11 @@ ${w.wrong.length?`<div class="box"><b>이번 주에 틀린 것</b><div class="ch
   hookBack();
 }
 
-function go(v,opt){view=v;pos=0;sub={};run={known:[],rs:[],qbad:[],mk:[],rv:[],ans:[]};practice=!!(opt&&opt.practice);back=(opt&&opt.from)||"home";
+function go(v,opt){view=v;pos=0;sub={};run={known:[],rs:[],qbad:[],mk:[],rv:[],ans:[],cs:[]};practice=!!(opt&&opt.practice);back=(opt&&opt.from)||"home";
   if(v==="m")setupMake();
   render();window.scrollTo(0,0);
   if(v==="w")speak(L().w[0].split("|")[0]);
+  if(v==="c"&&sub.items&&sub.items[0])speak(sub.items[0].en);
 }
 function finish(id){
   let score=null,x=[];const lz=practice?null:L();
@@ -642,6 +646,7 @@ function finish(id){
   if(id==="s"){const m=run.rs.filter(o=>o.best!=null);score=m.length?Math.round(m.reduce((a,o)=>a+o.best,0)/m.length*100):null;x=run.rs.flatMap(o=>o.red)}
   if(id==="r"){const q=lz.r.q;score=pct(q.length-q.filter((_,j)=>run.qbad[j]).length,q.length);x=q.filter((_,j)=>run.qbad[j]).map(z=>z[0])}
   if(id==="m"){const l=lz.m;score=pct(l.length-l.filter((_,j)=>run.mk[j]).length,l.length);x=l.filter((_,j)=>run.mk[j]).map(s=>s.split("|")[0])}
+  if(id==="c"){const n=run.cs.length;score=n?pct(run.cs.filter(o=>o.ok).length,n):null;x=run.cs.filter(o=>!o.ok).map(o=>o.en)}
   if(id==="v"){const n=run.rv.length;score=n?pct(run.rv.filter(o=>o.ok).length,n):null;x=run.rv.filter(o=>!o.ok).map(o=>o.en)}
   if(practice){logStep(null,"p",score,x,run.ans);const b=back;practice=false;view=b;render();window.scrollTo(0,0);toast(score!=null?`복습 끝! ${score}점`:"복습 끝!");return}
   const i=curIdx();mark(i,id,score);logStep(i,id,score,x,run.ans);
@@ -854,7 +859,52 @@ ${sub.hint?`<div class="order"><b>영어 순서</b><span>누가</span>→<span>�
 
 function hookBack(){const b=document.getElementById("back");if(b)b.onclick=()=>{try{speechSynthesis.cancel()}catch(e){}try{recog&&recog.abort()}catch(e){}
   const to=(practice&&back)?back:"home";practice=false;view=to;render();window.scrollTo(0,0)}}
-function render(){({home,toc,weak:weakView,week:weekView,v:review,w:words,s:say,r:read,m:make}[view]||home)()}
+function render(){({home,toc,weak:weakView,week:weekView,v:review,w:words,c:spell,s:say,r:read,m:make}[view]||home)()}
+// ---- 철자 채우기: 한글 뜻 + 원어민 발음, 빈칸 글자 고르기 (그날 새 단어 4 + 자주 틀리는 단어 4) ----
+const SP_CHUNK={ou:["ow","oo"],ea:["ee","ae"],ee:["ea","ie"],oo:["ou","oa"],ai:["ay","ei"],ay:["ai","ey"],oa:["ow","ao"],ie:["ei","ee"],ow:["ou","oa"],er:["ur","ar"],ar:["er","or"],or:["ar","er"],ir:["er","ur"],ur:["er","ir"],ch:["sh","tch"],sh:["ch","s"],th:["t","ht"],ck:["k","cc"]};
+const SP_ALT={a:["e","o"],e:["a","i"],i:["e","y"],o:["a","u"],u:["o","a"],y:["i","e"],c:["k","s"],k:["c","g"],s:["c","z"],d:["t","b"],t:["d","p"],b:["d","p"],p:["b","f"],m:["n","w"],n:["m","r"],l:["r","n"],r:["l","w"],f:["v","p"],v:["f","b"],g:["j","k"],j:["g","z"],w:["v","r"],x:["z","s"],z:["s","x"],h:["k","n"],q:["k","g"]};
+function spHash(t){let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function spMask(en,seed){
+  const w=en.toLowerCase(),two=(st.spOk||0)>=24;   // 맞힌 게 24개 넘으면(사흘쯤) 두 글자 덩어리도 비운다
+  if(two){const c=Object.keys(SP_CHUNK).map(k=>[k,w.indexOf(k,1)]).filter(x=>x[1]>0&&x[1]+x[0].length<=w.length);if(c.length){const [k,at]=c[spHash(seed)%c.length];return {at,len:2,ans:en.substr(at,2),opts:rnd([en.substr(at,2),...SP_CHUNK[k]])}}}
+  const vow=[...w].map((ch,i)=>i>0&&/[aeiouy]/.test(ch)?i:-1).filter(i=>i>=0),all=[...w].map((_,i)=>i).filter(i=>i>0&&/[a-z]/.test(w[i]));
+  const pool=vow.length?vow:all,at=pool[spHash(seed)%pool.length],ch=w[at],alt=(SP_ALT[ch]||["e","a"]).filter(x=>x!==ch);
+  return {at,len:1,ans:en[at],opts:rnd([en[at],...alt.slice(0,2)])};
+}
+function spellItems(i){
+  const ok=en=>/^[a-z]{3,}$/i.test(en),seen=new Set(),out=[],add=(en,ko,src)=>{if(!en||!ok(en)||seen.has(en.toLowerCase()))return;seen.add(en.toLowerCase());out.push({en,ko,src})};
+  les(i).w.map(x=>x.split("|")).filter(p=>!p[3]).slice(0,4).forEach(p=>add(p[0],p[1],"today"));
+  const before=out.length;
+  Object.values(st.weak).filter(w=>w.t==="word").sort((a,b)=>b.n-a.n).forEach(w=>{if(out.length<before+4)add(w.en,w.ko,"weak")});
+  {const k=keyOf(dateOf(i));FOCUS.filter(f=>k>=f.from&&k<=f.to).forEach(f=>f.w.forEach(en=>{const x=pool().w.find(p=>p[0]===en);if(x&&out.length<before+4)add(x[0],x[1],"weak")}))}
+  for(let j=i-1;j>=0&&out.length<8;j--)les(j).w.map(x=>x.split("|")).forEach(p=>{if(out.length<8)add(p[0],p[1],"past")});
+  const day=keyOf(dateOf(i));
+  return out.map(o=>Object.assign(o,spMask(o.en,o.en+day)));
+}
+function spell(){
+  if(!sub.items)sub.items=spellItems(curIdx());
+  const items=sub.items,it=items[pos],a=sub.a,done=a!=null,ok=done&&it.opts[a]===it.ans,last=pos===items.length-1;
+  const shown=it.en.slice(0,it.at)+`<span class="blank${done?(ok?" ok":" no"):""}">${done?esc(it.ans):"_".repeat(it.len)}</span>`+it.en.slice(it.at+it.len);
+  app.innerHTML=`<div class="wrap">${head(NAME.c,`${pos+1} / ${items.length}`)}
+<div class="prompt">${it.retry?'<span class="badge">한 번 더!</span>':it.src==="weak"?'<span class="badge">자주 틀리는 단어</span>':""}<small>잘 듣고 빈칸에 들어갈 글자를 골라요</small><b>${esc(it.ko)}</b></div>
+<div class="spword">${shown}</div>
+<div class="row"><button class="btn" id="sp">발음 듣기</button><button class="btn" id="sl">천천히 듣기</button></div>
+<div class="opts spopts">${it.opts.map((o,j)=>`<button class="opt${done&&o===it.ans?" ok":""}${done&&j===a&&o!==it.ans?" no":""}" data-o="${j}" ${done?"disabled":""}>${esc(o)}</button>`).join("")}</div>
+<p class="msg ${done?(ok?"ok":"no"):""}" style="text-align:center">${done?(ok?(it.retry?"이번엔 맞았어요!":"맞았어요!"):`정답은 '${esc(it.ans)}', 단어는 <b>${esc(it.en)}</b>예요.${it.retry?"":" 끝에 한 번 더 나와요."}`):""}</p>
+${done?`<div class="row"><button class="btn pri" id="nx">${last?"다 했어요":"다음"}</button></div>`:""}
+</div>`;
+  const $=id=>document.getElementById(id);
+  $("sp").onclick=()=>speak(it.en);$("sl").onclick=()=>speak(it.en,true);
+  app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+    const j=+b.dataset.o,good=it.opts[j]===it.ans;sub.a=j;
+    const masked=it.en.slice(0,it.at)+"_".repeat(it.len)+it.en.slice(it.at+it.len);
+    if(it.retry)note({q:masked,a:it.opts[j],c:it.ans,k:it.ko,r:1,ok:good?1:0});
+    else{run.cs.push({ok:good,en:it.en});if(good){st.spOk=(st.spOk||0)+1;save()}else{note({q:masked,a:it.opts[j],c:it.ans,k:it.ko});items.push(Object.assign({},it,{retry:true,opts:rnd(it.opts.slice())}))}}
+    render();speak(it.en);
+  });
+  if(done)$("nx").onclick=()=>{if(last)return finish("c");pos++;sub.a=null;render();speak(sub.items[pos].en)};
+  hookBack();
+}
 
 function start(h){
   load();pickVoice();

@@ -9,7 +9,8 @@ const QZ_KEY = "quizquiz-v1";        // 퀴즈퀴즈
 const SD_KEY = "sseudam-v1";         // 쓰담
 const SD_NEED = 5;                   // 평일 매일
 const QZ_TOTAL = 20;                 // 퀴즈퀴즈 전체 사건 수 (사건을 추가하면 이 숫자도 올려요)
-const EN_STEPS = ["v", "w", "s", "r", "m"];
+const EN_STEPS = ["v", "w", "c", "s", "r", "m"];
+const EN_C_FROM = "2026-12-28";      // 소글리쉬 철자 채우기(c)는 이 날 수업부터
 const EN_FIRST = "2026-12-14";      // 소글리쉬 1주차 Day 1
 
 const RANKS = [
@@ -62,7 +63,7 @@ function enDone(dateKey) {
   const st = readJSON(EN_KEY), r = (st.done || {})[dateKey];
   if (!r) return false;
   // 소글리쉬 첫 수업(12/14)에는 복습 단계가 없다
-  return (dateKey === EN_FIRST ? EN_STEPS.slice(1) : EN_STEPS).every(s => r[s]);
+  return EN_STEPS.filter(s => !(s === "v" && dateKey === EN_FIRST) && !(s === "c" && dateKey < EN_C_FROM)).every(s => r[s]);
 }
 function enDoneToday() { return enDone(todayKey()); }
 
@@ -296,7 +297,7 @@ function sdTopic(e, all) {
   if (e.k === "photo") return "사진(" + (e.p || "?") + "), 색깔·소리·움직임 넣기";
   return "";
 }
-const EN_NAME = { v: "복습", w: "단어", s: "말하기", r: "읽기", m: "문장 만들기" };
+const EN_NAME = { v: "복습", w: "단어", c: "철자", s: "말하기", r: "읽기", m: "문장 만들기" };
 const QZ_ROOM = ["읽기 단서", "머리 퍼즐", "추리", "마지막 추리"];
 const AFTER = "12/18";               // 고른 답·힌트 단계·글감 기록을 쌓기 시작한 날
 const cut = (s, n) => { s = String(s == null ? "" : s).replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n) + "…" : s; };
@@ -321,13 +322,14 @@ function enSection(w) {
       if (a.length) {
         a.forEach(o => {
           if (o.r) { L.push("    ↳ 끝에 다시 물었을 때 \"" + cut(o.q, 30) + "\": " + (o.ok ? "맞힘" : "또 틀림(고른 답 \"" + cut(o.a, 30) + "\")")); return; }
+          if (s === "c") { L.push("  - 철자 \"" + o.q + "\"(" + cut(o.k || "", 14) + ") → 고른 글자 \"" + o.a + "\" / 정답 \"" + o.c + "\""); return; }
           if (s === "s") L.push("  - 말하기 \"" + cut(o.q, 50) + "\" → 들린 말 \"" + cut(o.a, 45) + "\"" + (o.sc != null ? " (" + o.sc + "점)" : ""));
           else if (s === "m") L.push("  - 문장 \"" + cut(o.q, 40) + "\" → " + (o.a === "(힌트 들음)" ? "힌트 먼저 들음" : o.a === "(힌트 봄)" ? "힌트(누가→했다 안내) 먼저 봄" : "처음 놓은 순서 \"" + cut(o.a, 70) + "\"") + " / 정답 \"" + cut(o.c, 70) + "\"");
           else L.push("  - " + EN_NAME[s] + " \"" + cut(o.q, 60) + "\" → 고른 답 \"" + cut(o.a, 50) + "\" / 정답 \"" + cut(o.c, 50) + "\"");
         });
         if (s === "s" && e.x && e.x.length) L.push("    빨간 단어: " + e.x.slice(0, 12).join(", ") + (e.x.length > 12 ? " 외 " + (e.x.length - 12) + "개" : ""));
       } else if (e.x && e.x.length) {
-        const lab = { v: "복습에서 틀린 것", s: "말하기 빨간 단어", r: "읽기 틀린 문제", m: "문장 만들기 틀린 것" }[s];
+        const lab = { c: "철자 틀린 단어", v: "복습에서 틀린 것", s: "말하기 빨간 단어", r: "읽기 틀린 문제", m: "문장 만들기 틀린 것" }[s];
         L.push("  - " + lab + ": " + e.x.map(x => cut(x, 60)).join(" / "));
       }
     });

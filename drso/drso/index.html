@@ -44,6 +44,7 @@ h1{font-family:Jua,sans-serif;font-size:30px;margin:6px 0 2px;text-align:center}
 .sheet h2{font-family:Jua,sans-serif;font-size:24px;margin:0 0 14px;text-align:center}
 .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .kv b{font-family:Jua,sans-serif;color:var(--coral);font-weight:400}
+.cplist{margin:6px 0 4px;display:grid;gap:6px}.cpi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff6e9}.cpi .e{font-size:22px}.cpi .t{flex:1;font-size:15px}.cpi small{font-size:12px;color:var(--mut)}
 .rule{font-size:15px;line-height:1.9;margin:14px 0 0;padding-left:4px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .it{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px 4px;font-size:13px;cursor:pointer;font-family:"Noto Sans KR",sans-serif;color:var(--ink);min-height:48px}
@@ -234,6 +235,7 @@ ${mascotSay(TIPS[Math.floor(Math.random() * TIPS.length)], 58)}
 <div class="kv"><span>이번 주 퀴즈퀴즈</span><b>${w.qz} / 5</b></div>
 <div class="kv"><span>상장까지</span><b>${certsOwed() ? "지금 받을 수 있어!" : weeksToCert() + "주"}</b></div>
 <div class="kv"><span>모은 쿠폰</span><b>${S.coupons.length}장</b></div>
+${S.coupons.length ? `<div class="cplist">${S.coupons.slice().reverse().map(c => { const x = COUPONS.find(k => k.id === c.id) || { e: "🎟️", t: c.id }; return `<div class="cpi"><span class="e">${x.e}</span><span class="t">${x.t}</span><small>${mdOf(c.date)} 받음</small></div>`; }).join("")}</div>` : `<p class="note" style="margin:4px 0 0">아직 쿠폰이 없어. 한 주를 다 채우면 1장!</p>`}
 <p class="rule">· 평일마다 세 개를 다 하면 한 칸<br>· 힘든 날은 쉬어가기 (주 1번)<br>· 한 주 다 채우면 쿠폰 1장<br>· 2주마다 등급이 올라서 꾸미기가 열려<br>· 4주마다 상장을 받아<br>· 가끔 깜짝 당첨이 있어</p>
 <button class="btn sm" style="margin-top:14px" id="toWard">꾸미기</button>
 <button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;

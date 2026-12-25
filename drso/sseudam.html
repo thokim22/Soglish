@@ -64,6 +64,9 @@ function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e
 
 // ───── 글감 ─────
 const BAN = ["재밌었다", "재미있었다", "재밌다", "좋았다", "좋다", "맛있었다", "맛있다", "신났다", "행복했다"];
+// 감정 낱말 금지 날: 활용형까지 잡는 말뿌리 (설레고·떨렸어·짜릿해 등, 12/23 글에서 빠져나감)
+const EMO = ["재미있", "재밌", "좋았", "맛있", "신나", "신났", "신난", "행복", "설레", "설렜", "설렌", "떨리", "떨렸", "떨려", "떨린", "짜릿", "기쁘", "기뻤", "기뻐", "기쁜", "즐거", "즐겁", "슬프", "슬펐", "슬퍼", "슬픈", "무섭", "무서웠", "무서워", "무서운", "짜증", "화났", "화나", "속상", "뿌듯", "아쉬", "흥분", "감동"];
+function emoHit(t) { const b = BAN.find(x => t.includes(x)); if (b) return b; const e = EMO.find(x => t.includes(x)); if (!e) return null; const m = t.match(new RegExp("[가-힣]*" + e + "[가-힣]*")); return m ? m[0] : e; }
 const STARTS = [
   "교실 문을 열었는데, 아무도 없었다.",
   "가방을 열어 보니 내 것이 아니었다.",
@@ -149,7 +152,11 @@ const CONDS = {
 function dotNote(v) {
   v = v.trim(); if (!v) return { warn: false, t: "마침표 찍었나요? 문장이 끝날 때마다 '.'을 찍어 줘." };
   const lines = v.split(/\n+/).map(x => x.trim()).filter(Boolean), miss = lines.filter(x => !/[.!?。…~”"')]$/.test(x)).length;
-  return miss ? { warn: true, t: "마침표 찍었나요? 끝에 '.'이 없는 문장이 " + (miss > 1 ? miss + "줄" : "있어") + ". 한 번만 봐 줘." } : { warn: false, t: "마침표 찍었나요? 좋아, 다 찍었어 ✔" };
+  const glue = v.match(/[가-힣A-Za-z0-9]+[.!?](?=[가-힣A-Za-z])[가-힣A-Za-z]+/);   // 마침표 뒤 띄어쓰기 빠짐 (예: 뛰어갔다.근데)
+  const out = [];
+  if (miss) out.push("끝에 '.'이 없는 문장이 " + (miss > 1 ? miss + "줄" : "있어"));
+  if (glue) out.push("마침표 뒤에 띄어쓰기가 빠졌어 (" + glue[0] + ")");
+  return out.length ? { warn: true, t: "마침표 찍었나요? " + out.join(", ") + ". 한 번만 봐 줘." } : { warn: false, t: "마침표 찍었나요? 좋아, 다 찍었어 ✔" };
 }
 // 그날 글감을 한 줄로 (닥터 소 성적표에 담겨요)
 function topicOf(m) {
@@ -167,7 +174,7 @@ function prompt(m) {
 <p class="rule">세 문장으로. 탐정은 꼼꼼해야 하니까 <b>색깔 하나</b>, <b>소리 하나</b>, <b>움직이는 것 하나</b>는 꼭 넣어야 해.</p>
 <img class="ph" src="../photos/${m.photo}.jpg" alt="사진">`;
   if (m.k === "noemo") return `<p class="q">이 사진을 찍은 날 이야기를 써 줘.</p>
-<p class="rule">바닥에 지뢰가 깔려 있어 💣<br><b>재밌었다 · 좋았다 · 맛있었다 · 신났다 · 행복했다</b> — 밟으면 터져!<br>대신 뭘 보고 뭘 듣고 뭘 했는지로 피해 가 봐.</p>
+<p class="rule">바닥에 지뢰가 깔려 있어 💣<br><b>재밌었다 · 좋았다 · 신났다 · 설렜다 · 떨렸다 · 짜릿했다</b> 같은 기분 낱말 — 밟으면 터져!<br>대신 뭘 보고 뭘 듣고 뭘 했는지로 피해 가 봐.</p>
 <img class="ph" src="../photos/${m.photo}.jpg" alt="사진">`;
   if (m.k === "cont") return `<p class="q">다음 화는 네가 써 줘.</p>
 <div class="quote">${m.start}</div>
@@ -198,7 +205,7 @@ function check(m, t) {
     return null;
   }
   if (m.k === "noemo") {
-    const hit = BAN.find(b => t.includes(b));
+    const hit = emoHit(t);
     if (hit) return `💥 "${hit}" 지뢰를 밟았어! 그 대신 뭘 보고 뭘 들었는지 써 봐.`;
     if (n < (R ? 25 : 40)) return "조금만 더 자세히 써 줘.";
     return null;
