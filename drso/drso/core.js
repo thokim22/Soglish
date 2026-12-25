@@ -320,11 +320,12 @@ function enSection(w) {
       if (s === "w") { if (e.x && e.x.length) L.push("  - 단어 모른다고 한 것: " + e.x.join(", ")); return; }
       if (a.length) {
         a.forEach(o => {
-          if (s === "s") L.push("  - 말하기 \"" + cut(o.q, 60) + "\" → 들린 말 \"" + cut(o.a, 60) + "\"" + (o.sc != null ? " (" + o.sc + "점)" : ""));
-          else if (s === "m") L.push("  - 문장 \"" + cut(o.q, 40) + "\" → " + (o.a === "(힌트 들음)" ? "힌트 먼저 들음" : "처음 놓은 순서 \"" + cut(o.a, 70) + "\"") + " / 정답 \"" + cut(o.c, 70) + "\"");
+          if (o.r) { L.push("    ↳ 끝에 다시 물었을 때 \"" + cut(o.q, 30) + "\": " + (o.ok ? "맞힘" : "또 틀림(고른 답 \"" + cut(o.a, 30) + "\")")); return; }
+          if (s === "s") L.push("  - 말하기 \"" + cut(o.q, 50) + "\" → 들린 말 \"" + cut(o.a, 45) + "\"" + (o.sc != null ? " (" + o.sc + "점)" : ""));
+          else if (s === "m") L.push("  - 문장 \"" + cut(o.q, 40) + "\" → " + (o.a === "(힌트 들음)" ? "힌트 먼저 들음" : o.a === "(힌트 봄)" ? "힌트(누가→했다 안내) 먼저 봄" : "처음 놓은 순서 \"" + cut(o.a, 70) + "\"") + " / 정답 \"" + cut(o.c, 70) + "\"");
           else L.push("  - " + EN_NAME[s] + " \"" + cut(o.q, 60) + "\" → 고른 답 \"" + cut(o.a, 50) + "\" / 정답 \"" + cut(o.c, 50) + "\"");
         });
-        if (s === "s" && e.x && e.x.length) L.push("    빨간 단어: " + e.x.join(", "));
+        if (s === "s" && e.x && e.x.length) L.push("    빨간 단어: " + e.x.slice(0, 12).join(", ") + (e.x.length > 12 ? " 외 " + (e.x.length - 12) + "개" : ""));
       } else if (e.x && e.x.length) {
         const lab = { v: "복습에서 틀린 것", s: "말하기 빨간 단어", r: "읽기 틀린 문제", m: "문장 만들기 틀린 것" }[s];
         L.push("  - " + lab + ": " + e.x.map(x => cut(x, 60)).join(" / "));
@@ -352,13 +353,13 @@ function qzSection(w) {
     if (lg && lg.rm && lg.rm.length) {
       withLog = true;
       lg.rm.forEach(r => {
-        const room = c && c.rooms[r.i], kind = QZ_ROOM[r.i] || "방";
+        const room = c && c.rooms[r.i], kind = QZ_ROOM[r.i] || "방", f = r.v || ["choice", "order", "sort"].includes(r.k) ? r.f : null;   // 12/25 전 기록은 다른 방에서 앱 안내 문구가 찍혀 있어서 뺌
         const q = room ? (room.q || room.lead || "") : "";
         let line = "  - " + kind + " 「" + (r.t || (room && room.title) || "") + "」";
         if (!r.w && !r.h) { L.push(line + ": 한 번에 맞힘"); return; }
-        line += ": " + (r.w ? r.w + "번 틀림" : "안 틀림") + (r.h ? ", 힌트 " + r.h + "단계" : "");
+        line += ": " + (r.w ? r.w + "번 틀림" : "안 틀림") + (r.h ? ", 힌트 " + r.h + "단계" + (r.ah ? "(3번 틀려서 자동으로 열림)" : "") : "");
         L.push(line);
-        if (r.w && (q || r.f)) L.push("    " + [q ? "질문: " + cut(q, 70) : "", r.f ? "처음 답: \"" + cut(r.f, 70) + "\"" : ""].filter(Boolean).join(" / "));
+        if (r.w && (q || f)) L.push("    " + [q ? "질문: " + cut(q, 60) : "", f ? "처음 답: \"" + cut(f, 90) + "\"" : ""].filter(Boolean).join(" / "));
       });
     } else if (c) {
       L.push("  방: " + c.rooms.map((r, i) => (QZ_ROOM[i] || "방") + "(" + cut(r.title, 18) + ")").join(" · "));
@@ -385,13 +386,13 @@ function sdSection(w) {
   else if (!withE && es.some(e => e.n)) L.push("※ 다시 쓰기 때 어디서 막혔는지는 " + AFTER + "부터 쌓여요.");
   return L;
 }
-function report() {
+// 성적표를 덩어리로: 머리말 · 소글리쉬 · 쓰담 · 퀴즈퀴즈 (쓰담이 퀴즈퀴즈보다 먼저)
+function reportBlocks() {
   const w = thisWeek(), q = qzStats(), en = readJSON(EN_KEY), nx = nextRank();
-  const L = [];
-  L.push("[닥터 소] 소담이 이번 주 (" + mdOf(w.days[0]) + "~" + mdOf(w.days[4]) + ")");
+  const H = [];
   const real = w.days.filter(d => !grace(d)), got = real.filter(d => w.all[w.days.indexOf(d)]).length;
-  L.push(w.done ? "이번 주 완주! 🎉" : "완주한 날 " + got + " / " + real.length + "일");
-  L.push("요일: 소글리쉬 · 쓰담 · 퀴즈퀴즈");
+  H.push(w.done ? "이번 주 완주! 🎉" : "완주한 날 " + got + " / " + real.length + "일");
+  H.push("요일: 소글리쉬 · 쓰담 · 퀴즈퀴즈");
   const o = b => b ? "O" : "·";
   w.days.forEach((d, i) => {
     let t;
@@ -399,34 +400,56 @@ function report() {
     else if (passed(d)) t = "쉬어가기";
     else if (d > todayKey()) t = "아직";
     else t = o(w.marks[i]) + " " + o(w.sdm[i]) + " " + o(w.qzm[i]) + (w.all[i] ? "  완료" : "");
-    L.push(dayLabel(d) + "  " + t);
+    H.push(dayLabel(d) + "  " + t);
   });
   const ea = enWeekAvg(w.days), avg = sdAvgSec(w.monday);
-  L.push("소글리쉬 " + w.count + "일" + (ea != null ? "(평균 " + ea + "점)" : "") + " · 쓰담 " + w.sd + "일" + (avg ? "(평균 " + Math.floor(avg / 60) + "분)" : "") + " · 퀴즈퀴즈 " + w.qz + "일(누적 " + q.total + "건)");
+  H.push("소글리쉬 " + w.count + "일" + (ea != null ? "(평균 " + ea + "점)" : "") + " · 쓰담 " + w.sd + "일" + (avg ? "(평균 " + Math.floor(avg / 60) + "분)" : "") + " · 퀴즈퀴즈 " + w.qz + "일(누적 " + q.total + "건)");
   const wc = weekCoupons(w.monday);
-  L.push(rankName() + (nx ? "(" + nx.name + "까지 " + nx.left + "주)" : "") + " · 쿠폰 " + (wc.length ? "이번 주 " + wc.join(", ") : "모은 것 " + S.coupons.length + "장") + " · 상장 " + S.certs.length + "장" + (w.passUsed ? " · 쉬어가기 1번" : ""));
+  H.push(rankName() + (nx ? "(" + nx.name + "까지 " + nx.left + "주)" : "") + " · 쿠폰 " + (wc.length ? "이번 주 " + wc.join(", ") : "모은 것 " + S.coupons.length + "장") + " · 상장 " + S.certs.length + "장" + (w.passUsed ? " · 쉬어가기 1번" : ""));
   const sig = loadSignal();
-  if (sig) L.push("⚠ " + sig);
-  L.push("");
-  L.push("━━ 소글리쉬 ━━");
-  L.push(...enSection(w));
+  if (sig) H.push("⚠ " + sig);
+  const E = ["━━ 소글리쉬 ━━", ...enSection(w)];
   const weak = Object.values(en.weak || {}).sort((a, b) => (b.n || 0) - (a.n || 0)).slice(0, 5).map(x => x.en).filter(Boolean);
-  if (weak.length) L.push("자주 틀리는 것(누적): " + weak.join(", "));
-  L.push("");
-  L.push("━━ 퀴즈퀴즈 ━━");
-  L.push(...qzSection(w));
-  L.push("");
-  L.push("━━ 쓰담 ━━");
-  L.push(...sdSection(w));
-  return L.join("\n");
+  if (weak.length) E.push("자주 틀리는 것(누적): " + weak.join(", "));
+  return { title: "[닥터 소] 소담이 이번 주 (" + mdOf(w.days[0]) + "~" + mdOf(w.days[4]) + ")", blocks: [H, E, ["━━ 쓰담 ━━", ...sdSection(w)], ["━━ 퀴즈퀴즈 ━━", ...qzSection(w)]] };
+}
+function report() { const r = reportBlocks(); return [r.title, ...r.blocks.map(b => b.join("\n"))].join("\n\n").replace(/\n\n(?=이번 주 완주|완주한 날)/, "\n"); }
+// 카톡 한 통에 다 안 들어가면 나눠 보낸다 (12/25 성적표가 3,500자 넘어가며 잘림)
+const PART_MAX = 3600;   // 12/25 성적표는 5천 자쯤에서 잘렸다
+function reportParts() {
+  const r = reportBlocks(), segs = [];
+  // 끊어도 되는 자리(제목·날짜 줄)에서만 자른다: 들여쓴 줄은 앞줄과 한 덩어리
+  r.blocks.forEach((b, bi) => {
+    if (bi) segs.push({ lines: [""], head: null });
+    b.forEach((l, i) => {
+      if (i === 0 || !/^\s/.test(l) || !segs.length) segs.push({ lines: [l], head: bi ? b[0] : null });
+      else segs[segs.length - 1].lines.push(l);
+    });
+  });
+  const size = a => a.reduce((n, l) => n + l.length + 1, 0), parts = [];
+  let cur = [];
+  segs.forEach(sg => {
+    if (cur.length && size(cur) + size(sg.lines) > PART_MAX) {
+      parts.push(cur);
+      cur = sg.head && sg.lines[0] !== sg.head && sg.lines[0] !== "" ? [sg.head.replace(/ ━━$/, " (이어서) ━━")] : [];
+    }
+    if (!cur.length && sg.lines[0] === "") return;
+    cur = cur.concat(sg.lines);
+  });
+  if (cur.length) parts.push(cur);
+  const n = parts.length;
+  return parts.map((p, i) => [r.title + (n > 1 ? " " + (i + 1) + "/" + n : ""), ...p].join("\n"));
 }
 // 성적표 보내기 카드: 금요일에 세 개를 다 끝냈거나 주말이면 보인다
 // 이미 보낸 주라면 금요일에도 '다시 보내기'가 늘 보인다
 function sendTime() { const g = new Date().getDay(); return PREVIEW || g === 6 || g === 0 || (g === 5 && (dayDone(todayKey()) || !!sentThisWeek())); }
 function sentThisWeek() { return S.sent[thisWeek().monday] || null; }
+let sendNext = 0;                      // 나눠 보낼 때 다음에 보낼 조각 (0부터)
+function sendParts() { return reportParts(); }
 async function sendReport() {
-  const t = report(), mark = () => { S.sent[thisWeek().monday] = todayKey(); save(); };
-  try { if (navigator.share) { await navigator.share({ text: t }); mark(); return "shared"; } }
+  const ps = sendParts(); if (sendNext >= ps.length) sendNext = 0;
+  const t = ps[sendNext], done = () => { sendNext++; if (sendNext >= ps.length) { sendNext = 0; S.sent[thisWeek().monday] = todayKey(); save(); return true; } return false; };
+  try { if (navigator.share) { await navigator.share({ text: t }); return done() ? "shared" : "part"; } }
   catch (e) { if (e && e.name === "AbortError") return "cancel"; }
-  try { await navigator.clipboard.writeText(t); mark(); return "copied"; } catch (e) { return "fail"; }
+  try { await navigator.clipboard.writeText(t); return done() ? "copied" : "partcopied"; } catch (e) { return "fail"; }
 }

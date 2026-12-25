@@ -120,7 +120,7 @@ function goCase(id,replay){
 // ───── 방 ─────
 function goRoom(){
  const c=cur.c,ri=cur.r,room=c.rooms[ri];
- cur.lvl=0;cur.wrong=0;cur.first=null;
+ cur.lvl=0;cur.wrong=0;cur.first=null;cur.autoHint=false;
  const prog=c.rooms.map((_,i)=>`<span class="${i<ri?"on":i===ri?"now":""}"></span>`).join("");
  root().innerHTML=top(`사건 ${c.id}`,true)+`<main class="wrap">
  <div class="prog">${prog}</div>
@@ -154,15 +154,17 @@ function showHint(){
 }
 function roomNo(msg,ans){
  cur.wrong++;
- if(cur.wrong===1)cur.first=ans!=null?String(ans):(msg||""); // 처음 틀린 답 — 닥터 소 성적표 재료
+ if(cur.wrong===1)cur.first=ans!=null?String(ans):null; // 처음 틀린 답 — 소담이가 고른·누른 것만 (앱 안내 문구는 안 씀)
  $("fb").innerHTML=bubble(5,esc(msg||OOPS[oopsI++%OOPS.length]));
  const pz=$("pz");pz.classList.remove("shake");void pz.offsetWidth;pz.classList.add("shake");
  if(cur.wrong>=2&&cur.lvl<3){const b=root().querySelector('[data-act="hint"]');b&&b.classList.add("pulse")}
+ // 머리 퍼즐(두 번째 방)에서 3번 틀리면 힌트 1단계를 저절로 열어 준다
+ if(cur.r===1&&cur.wrong>=3&&cur.lvl===0){showHint();cur.autoHint=true;$("fb").innerHTML+=bubble(3,"세 번 막혔으니 첫 번째 힌트를 열어 줄게. 아래를 봐!")}
 }
 function roomOk(){
  const c=cur.c,ri=cur.r,room=c.rooms[ri];
  cur.r=ri+1;
- if(!cur.replay){const p=S.prog[c.id];p.rm=p.rm||[];p.rm.push({i:ri,k:room.k,t:room.title,w:cur.wrong,f:cur.first,h:cur.lvl});p.r=cur.r;save()}
+ if(!cur.replay){const p=S.prog[c.id];p.rm=p.rm||[];p.rm.push({i:ri,k:room.k,t:room.title,w:cur.wrong,f:cur.first,h:cur.lvl,ah:cur.autoHint?1:0,v:2});p.r=cur.r;save()}
  const last=cur.r>=c.rooms.length;
  openOv(`<div class="big"><img src="${IMG(2)}" alt=""><div><h2>${PRAISE[praiseI++%PRAISE.length]}</h2></div></div>
  <p>${esc(room.why)}</p>
@@ -317,7 +319,7 @@ ENG.river=(el,r,api)=>{
    if(!st.in.some(id=>r.anyRow||byId[id].row))return draw("노를 저을 수 있는 사람이 타야 해.");
    const prev=JSON.stringify(st);const ns=JSON.parse(prev);ns.boat=1-st.boat;ns.in.forEach(id=>ns.side[id]=ns.boat);ns.in=[];ns.n++;
    const bad=ruleBroken(ns.side);
-   if(bad){st.in=[];api.no(bad+" 방금 움직임은 취소할게.");return draw()}
+   if(bad){const mv=st.in.map(id=>byId[id].n).join("+")+(st.boat?" 돌아옴":" 건넘");st.in=[];api.no(bad+" 방금 움직임은 취소할게.",mv+" → "+bad);return draw()}
    st=ns;draw();
    if(E.every(e=>st.side[e.id]===1))setTimeout(api.ok,250);
   };
@@ -346,7 +348,7 @@ ENG.bridge=(el,r,api)=>{
    const dt=Math.max(...st.sel.map(i=>r.ppl[i].t));st.t+=dt;
    st.log.push(st.sel.map(i=>r.ppl[i].n).join("+")+(st.torch?" 돌아옴":" 지나감")+` (${dt}분)`);
    st.sel.forEach(i=>st.side[i]=1-st.torch);st.torch=1-st.torch;st.sel=[];
-   if(st.t>r.limit){api.no(`${st.t}분! ${r.limit}분이 넘어서 손전등이 꺼졌어. 처음부터 다시 해 보자.`);reset();return draw()}
+   if(st.t>r.limit){api.no(`${st.t}분! ${r.limit}분이 넘어서 손전등이 꺼졌어. 처음부터 다시 해 보자.`,st.log.join(", ")+` → ${st.t}분`);reset();return draw()}
    draw();
    if(st.side.every(s=>s===1))setTimeout(api.ok,250);
   };
@@ -394,9 +396,10 @@ ENG.scale=(el,r,api)=>{
   const pk=el.querySelector('[data-act="pick"]');if(pk)pk.onclick=()=>{
    const i=st.pick;
    if(st.cand.length===1&&st.cand[0]===i)return api.ok();
-   if(!st.cand.includes(i))return api.no("저울 기록을 다시 봐. 그 상자는 아닌 것 같아.");
-   if(st.used<r.w)return api.no("아직 확실하지 않아! 다른 상자일 수도 있어. 저울을 한 번 더 써 봐.");
-   api.no("저울을 다 써서 확실히 알 수가 없어. ‘처음부터’를 누르고 다른 방법으로 재 볼까?");
+   const said=`${name(i)} 상자를 골랐어 (저울 ${st.used}번 쓰고${st.log.length?": "+st.log.join(" / "):""})`;
+   if(!st.cand.includes(i))return api.no("저울 기록을 다시 봐. 그 상자는 아닌 것 같아.",said);
+   if(st.used<r.w)return api.no("아직 확실하지 않아! 다른 상자일 수도 있어. 저울을 한 번 더 써 봐.",said);
+   api.no("저울을 다 써서 확실히 알 수가 없어. ‘처음부터’를 누르고 다른 방법으로 재 볼까?",said);
   };
  };draw();
 };
@@ -431,7 +434,7 @@ ENG.match=(el,r,api)=>{
    const prev=cs.map(c=>({t:c.t,s:new Set(c.s)}));cs[hold.i].s.delete(hold.s);cs[i].s.add(s);hold=null;
    const e=eqStr(cs);
    if(eqValid(e)){draw();setTimeout(api.ok,300);return}
-   draw();busy=true;api.no(e?`${e} 는 맞는 식이 아니야. 되돌려 놓을게.`:"그런 숫자나 기호는 없어. 되돌려 놓을게.");
+   draw();busy=true;api.no(e?`${e} 는 맞는 식이 아니야. 되돌려 놓을게.`:"그런 숫자나 기호는 없어. 되돌려 놓을게.",e?`옮겨서 ${e} 를 만듦`:"옮겨서 숫자가 아닌 모양을 만듦");
    setTimeout(()=>{cs=prev;busy=false;draw()},1300);
   }));
   el.querySelector('[data-act="reset"]').onclick=()=>{cs=parse(r.eq);hold=null;busy=false;draw()};
@@ -449,7 +452,8 @@ ENG.map=(el,r,api)=>{
   <div class="map" style="grid-template-columns:repeat(${r.w},1fr)">${g}</div></div>
   <div class="toolbar"><button class="btn" data-act="chk" ${sel?"":"disabled"}>여기야! 📍</button></div>`;
   el.querySelectorAll(".map button").forEach(b=>b.onclick=()=>{sel=[+b.dataset.x,+b.dataset.y];draw()});
-  el.querySelector('[data-act="chk"]').onclick=()=>{if(sel[0]===r.ans[0]&&sel[1]===r.ans[1])api.ok();else api.no(r.steps?"발자국이 거기서 멈추지 않았어. 한 걸음씩 다시 따라가 봐.":"그 칸은 단서 하나를 어기고 있어. 단서를 하나씩 확인해 봐.")};
+  const off=()=>{const dx=sel[0]-r.ans[0],dy=sel[1]-r.ans[1];return "정답보다 "+[dx?(dx>0?"동쪽 ":"서쪽 ")+Math.abs(dx)+"칸":"",dy?(dy>0?"북쪽 ":"남쪽 ")+Math.abs(dy)+"칸":""].filter(Boolean).join("·")+" 떨어진 칸을 누름"};
+  el.querySelector('[data-act="chk"]').onclick=()=>{if(sel[0]===r.ans[0]&&sel[1]===r.ans[1])api.ok();else api.no(r.steps?"발자국이 거기서 멈추지 않았어. 한 걸음씩 다시 따라가 봐.":"그 칸은 단서 하나를 어기고 있어. 단서를 하나씩 확인해 봐.",off())};
  };draw();
 };
 
@@ -464,7 +468,7 @@ ENG.cipher=(el,r,api)=>{
   <div class="toolbar"><button class="btn ghost" data-act="del">⌫ 한 글자 지우기</button><button class="btn" data-act="chk" ${ans?"":"disabled"}>확인</button></div>${msg?`<p class="small mut center">${esc(msg)}</p>`:""}`;
   el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if([...ans].length<12){ans+=b.dataset.c;draw()}});
   el.querySelector('[data-act="del"]').onclick=()=>{ans=[...ans].slice(0,-1).join("");draw()};
-  el.querySelector('[data-act="chk"]').onclick=()=>{if(ans===r.ans)api.ok();else{const n=[...r.ans].length;api.no([...ans].length!==n?`숫자가 ${r.code.length}개니까 글자도 ${n}개여야 해.`:"몇 글자가 달라. 숫자 하나하나를 표에서 다시 찾아봐.")}};
+  el.querySelector('[data-act="chk"]').onclick=()=>{if(ans===r.ans)api.ok();else{const n=[...r.ans].length;api.no([...ans].length!==n?`숫자가 ${r.code.length}개니까 글자도 ${n}개여야 해.`:"몇 글자가 달라. 숫자 하나하나를 표에서 다시 찾아봐.",ans)}};
  };draw();
 };
 
@@ -479,9 +483,10 @@ ENG.grid=(el,r,api)=>{
   el.querySelector('[data-act="clr"]').onclick=()=>{m.forEach(row=>row.fill(0));draw()};
   el.querySelector('[data-act="chk"]').onclick=()=>{
    const o=m.map(row=>row.map((v,j)=>v===2?j:-1).filter(j=>j>=0));
-   if(o.some(a=>a.length!==1))return api.no("모든 줄에 ⭕를 딱 하나씩 그려 줘.");
-   const p=o.map(a=>a[0]);if(new Set(p).size!==p.length)return api.no("한 칸에 두 사람이 들어갔어. 세로줄에도 ⭕는 하나씩이야.");
-   if(p.every((v,i)=>v===r.sol[i]))api.ok();else api.no("단서 중에 어긋나는 게 있어. 하나씩 대어 봐.");
+   const said=r.rows.map((rw,i)=>rw+"="+(o[i].length?o[i].map(j=>r.cols[j]).join("/"):"?")).join(", ");
+   if(o.some(a=>a.length!==1))return api.no("모든 줄에 ⭕를 딱 하나씩 그려 줘.",said);
+   const p=o.map(a=>a[0]);if(new Set(p).size!==p.length)return api.no("한 칸에 두 사람이 들어갔어. 세로줄에도 ⭕는 하나씩이야.",said);
+   if(p.every((v,i)=>v===r.sol[i]))api.ok();else api.no("단서 중에 어긋나는 게 있어. 하나씩 대어 봐.",said);
   };
  };draw();
 };
@@ -502,9 +507,9 @@ ENG.share=(el,r,api)=>{
   el.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>{who=+b.dataset.w;draw()});
   el.querySelectorAll(".tok").forEach(b=>b.onclick=()=>{const x=toks[+b.dataset.i];x.o=x.o===-1?who:-1;draw()});
   el.querySelector('[data-act="chk"]').onclick=()=>{
-   const a=wsum(0),b=wsum(1);
-   if(a!==b)return api.no(`${r.who[0].n} ${a}g, ${r.who[1].n} ${b}g. 아직 무게가 달라!`);
-   if(r.eachType&&r.who.some((_,o)=>r.items.some((_,t)=>!toks.some(x=>x.o===o&&x.t===t))))return api.no(`무게는 같아! 그런데 둘 다 ${r.items.map(i=>i.n).join("와 ")}를 하나 이상씩 들어야 해.`);
+   const a=wsum(0),b=wsum(1),said=r.who.map((p,o)=>p.n+" "+r.items.map((it,t)=>it.e+toks.filter(x=>x.o===o&&x.t===t).length).join("")+" ("+wsum(o)+"g)").join(", ");
+   if(a!==b)return api.no(`${r.who[0].n} ${a}g, ${r.who[1].n} ${b}g. 아직 무게가 달라!`,said);
+   if(r.eachType&&r.who.some((_,o)=>r.items.some((_,t)=>!toks.some(x=>x.o===o&&x.t===t))))return api.no(`무게는 같아! 그런데 둘 다 ${r.items.map(i=>i.n).join("와 ")}를 하나 이상씩 들어야 해.`,said);
    api.ok();
   };
  };draw();

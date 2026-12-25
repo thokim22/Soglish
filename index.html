@@ -105,6 +105,9 @@ button:focus-visible,.card:focus-visible{outline:3px solid var(--coral);outline-
 .tip{color:var(--mut);font-size:14px;margin:10px 0 0}
 .q{margin-top:18px}
 .q h3{font-size:18px;margin:0 0 8px;font-weight:700}
+.order{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#eaf1fd;font-size:15px;line-height:1.8;text-align:center}.order b{margin-right:6px}.order span{display:inline-block;background:#fff;border-radius:8px;padding:0 8px;margin:0 3px;font-weight:700;color:#2f5fb3}.order small{display:block;font-size:13px;color:#555}.tile .tl{display:block;font-style:normal;font-size:11px;color:#2f5fb3;font-weight:700}
+.teach{margin-top:10px;padding:12px 14px;border-radius:14px;background:#fff7e6;text-align:center}.teach b{display:block;font-size:24px}.teach span{display:block;font-size:16px;margin-top:2px}.teach p{margin:8px 0 0;font-size:15px;font-style:italic}.teach small{display:block;margin-top:8px;color:#8a6d3b}
+.part.off{opacity:.3}.part.on{font-weight:700}.parts{margin:6px 0 0;font-size:13px;color:#2f5fb3;font-weight:700}
 .wh{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 4px}.wh span{font-size:13px;font-weight:700;color:#2f5fb3;background:#eaf1fd;border-radius:8px;padding:2px 8px}
 .opts{display:grid;gap:8px}
 .opt{min-height:52px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:left;padding:10px 16px;font-size:18px;cursor:pointer}
@@ -662,6 +665,8 @@ function buildReview(i){
   for(const [j,c] of quota){if(j<0)continue;let k=0;for(const [en,ko] of rnd(les(j).w.map(x=>x.split("|")))){if(k>=c||items.length>=max)break;if(!seen.has(en)){add("word",en,ko,null);k++}}}
   return rnd(items).map(it=>{const P=it.kind==="word"?pool().w:pool().s;const ds=rnd(P.filter(p=>p[0]!==it.en&&p[1]!==it.ko)).slice(0,2).map(p=>p[0]);return Object.assign(it,{opts:rnd([it.en,...ds])})});
 }
+// 복습에서 틀린 단어: 뜻·예문을 보여 주고, 그날 복습 끝에 한 번 더 묻기
+function exOf(en){for(const d of D)for(const x of d.w){const p=x.split("|");if(p[0]===en)return p[2]||""}return ""}
 function review(){
   if(!sub.items)sub.items=buildReview(practice?null:curIdx());
   const items=sub.items;
@@ -669,15 +674,18 @@ function review(){
     document.getElementById("dn").onclick=()=>finish("v");hookBack();return}
   const it=items[pos],a=sub.a,done=a!=null,last=pos===items.length-1;
   app.innerHTML=`<div class="wrap">${head(practice?NAME.p:NAME.v,`${pos+1} / ${items.length}`)}
-<div class="prompt">${it.key?'<span class="badge">다시 도전</span>':""}<small>${it.kind==="word"?"이 뜻의 영어 단어는 뭐였지?":"이 뜻의 영어 문장은 뭐였지?"}</small><b>${esc(it.ko)}</b></div>
+<div class="prompt">${it.retry?'<span class="badge">한 번 더!</span>':it.key?'<span class="badge">다시 도전</span>':""}<small>${it.kind==="word"?"이 뜻의 영어 단어는 뭐였지?":"이 뜻의 영어 문장은 뭐였지?"}</small><b>${esc(it.ko)}</b></div>
 <div class="opts" style="margin-top:14px">${it.opts.map((o,j)=>`<button class="opt${done&&o===it.en?" ok":""}${done&&j===a&&o!==it.en?" no":""}" data-o="${j}" ${done?"disabled":""}>${esc(o)}</button>`).join("")}</div>
-<p class="msg ${done?(it.opts[a]===it.en?"ok":"no"):""}" style="text-align:center">${done?(it.opts[a]===it.en?"맞았어요!":`정답은 '${esc(it.en)}'이에요. 다음에 또 나와요.`):""}</p>
+<p class="msg ${done?(it.opts[a]===it.en?"ok":"no"):""}" style="text-align:center">${done?(it.opts[a]===it.en?(it.retry?"이번엔 맞았어요! 기억났죠?":"맞았어요!"):(it.retry?`정답은 '${esc(it.en)}'이에요. 내일 또 만나요.`:"아쉬워요. 같이 다시 볼까요?")):""}</p>
+${done&&it.opts[a]!==it.en?`<div class="teach"><b>${esc(it.en)}</b><span>${esc(it.ko)}</span>${it.kind==="word"&&exOf(it.en)?`<p>${esc(exOf(it.en))}</p>`:""}${it.retry?"":"<small>오늘 복습 끝에 한 번 더 물어볼게요.</small>"}</div>`:""}
 ${done?`<div class="row"><button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${last?"다 했어요":"다음"}</button></div>`:""}
 </div>`;
   app.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
-    const j=+b.dataset.o,ok=it.opts[j]===it.en;sub.a=j;run.rv.push({ok,en:it.en});if(!ok)note({q:it.ko,a:it.opts[j],c:it.en});
+    const j=+b.dataset.o,ok=it.opts[j]===it.en;sub.a=j;
+    if(it.retry){note({q:it.ko,a:it.opts[j],c:it.en,r:1,ok:ok?1:0});render();speak(it.en);return}
+    run.rv.push({ok,en:it.en});if(!ok){note({q:it.ko,a:it.opts[j],c:it.en});items.push(Object.assign({},it,{retry:true,opts:rnd(it.opts.slice())}))}
     if(it.key){ok?hit(it.key):miss(st.weak[it.key]?st.weak[it.key].t:(it.kind==="word"?"word":"make"),it.en,it.ko)}else if(!ok)miss("word",it.en,it.ko);
-    render();speak(it.en);
+    render();speak(it.en);if(!ok&&it.kind==="word"&&exOf(it.en))setTimeout(()=>speak(exOf(it.en),true),1400);
   });
   if(done){document.getElementById("sp").onclick=()=>speak(it.en);
     document.getElementById("nx").onclick=()=>{if(last)return finish("v");pos++;sub.a=null;render()}}
@@ -708,12 +716,27 @@ ${sub.f?`<p class="hint">뜻을 알고 있었나요?</p><div class="row"><button
 }
 
 // ---- 듣고 따라하기 ----
+// 긴 문장(7단어 이상)은 두 덩어리로: 1번째 앞 덩어리 → 2번째 뒷 덩어리 → 3번째 문장 전체
+function halves(en){
+  const w=en.split(" ");if(w.length<7)return null;
+  const BR=/^(because|and|but|when|so|or|if|that|while|after|before|in|on|at|under|behind|with|from|to|through|across|into|during|for|of|near|around)$/i;
+  let best=null,bs=1e9;
+  for(let c=2;c<=w.length-3;c++){
+    const comma=/,$/.test(w[c-1]),br=BR.test(w[c].replace(/[^a-z]/gi,""));
+    if(!comma&&!br)continue;
+    const sc=Math.abs(c-w.length/2)-(comma?1.5:0)-(/^(because|and|but|when|so|that|while)$/i.test(w[c])?1:0);
+    if(sc<bs){bs=sc;best=c}
+  }
+  if(best==null){best=Math.round(w.length/2);while(best>2&&/^(the|a|an|my|his|her|our|their|its|this|many|some|two|three)$/i.test(w[best-1]))best--}
+  return [w.slice(0,best).join(" "),w.slice(best).join(" ")];
+}
 function say(){
   const list=L().s,[en,ko]=list[pos].split("|"),n=sub.n||0;
+  const hv=halves(en),tg=k=>hv&&k<2?hv[k]:en,cur=tg(n);
   const res=sub.res,err=sub.err;
-  if(!run.cur)run.cur={best:null,fail:0,red:[]};
+  if(!run.cur)run.cur={best:null,fail:0,red:[],sc:{}};
   app.innerHTML=`<div class="wrap">${head(NAME.s,`${pos+1} / ${list.length}`)}
-<div class="panel"><p class="en-l">${esc(en)}</p><p class="ko-s">${esc(ko)}</p></div>
+<div class="panel"><p class="en-l">${hv?hv.map((h,k)=>`<span class="${n<2?(k===n?"part on":"part off"):"part on"}">${esc(h)}</span>`).join(" "):esc(en)}</p><p class="ko-s">${esc(ko)}</p>${hv?`<p class="parts">${n<2?(n===0?"① 앞 덩어리부터":"② 이번엔 뒷 덩어리"):"③ 이제 문장 전체!"}</p>`:""}</div>
 <div class="row"><button class="btn" id="sp">듣기</button><button class="btn" id="sl">천천히 듣기</button></div>
 ${pos===0&&!n&&!res?`<div class="cheer"><b>크게, 자신 있게!</b><small>${SR?"조용한 곳에서 폰을 입 가까이 대고 또박또박 말해요":"소리 내어 또박또박 따라 말해요"}</small></div>`:""}
 <p class="hint">${SR?"먼저 듣고, 마이크 버튼을 누른 다음 따라 말해 봐요. 세 번 성공하면 다음 문장!":"먼저 듣고, 소리 내어 따라 말해 봐요. 한 번 말할 때마다 아래 버튼을 눌러요."}</p>
@@ -726,15 +749,16 @@ ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICER
   const $=id=>document.getElementById(id);
   const step=()=>{
     sub.n=(sub.n||0)+1;
-    if(sub.n>=3){const c=run.cur;run.rs.push({en,best:c.best,fail:c.fail,red:c.red});if(c.heard)note({q:en,a:c.heard,sc:Math.round((c.best||0)*100)});if(c.fail>=2)miss("say",en,ko);run.cur=null;
-      if(pos===list.length-1)return finish("s");pos++;sub={heard:1};render();toast("좋아요! 다음 문장");speak(list[pos].split("|")[0]);return}
+    if(sub.n>=3){const c=run.cur;if(hv){const v=[c.sc[0],c.sc[1]].filter(x=>x!=null);c.best=v.length?v.reduce((a,b)=>a+b,0)/v.length:c.best}run.rs.push({en,best:c.best,fail:c.fail,red:c.red});if(c.heard)note({q:c.heardQ||en,a:c.heard,sc:Math.round((c.best||0)*100)});if(c.fail>=2)miss("say",en,ko);run.cur=null;
+      if(pos===list.length-1)return finish("s");pos++;sub={heard:1};render();toast("좋아요! 다음 문장");{const e2=list[pos].split("|")[0],h2=halves(e2);speak(h2?h2[0]:e2)}return}
+    if(hv)sub.res=null;
     render();
   };
-  $("sp").onclick=()=>{sub.heard=1;speak(en)};
-  $("sl").onclick=()=>{sub.heard=1;speak(en,true)};
+  $("sp").onclick=()=>{sub.heard=1;speak(cur)};
+  $("sl").onclick=()=>{sub.heard=1;speak(cur,true)};
   $("rep").onclick=()=>{
     if(!sub.heard){toast("먼저 듣기 버튼을 눌러 들어 봐요");return}
-    sub.res=null;sub.err=null;step();if(view==="s")speak(list[pos].split("|")[0]);
+    sub.res=null;sub.err=null;step();if(view==="s"){const e2=list[pos].split("|")[0],h2=halves(e2),k2=sub.n||0;speak(h2&&k2<2?h2[k2]:e2)}
   };
   if($("mic"))$("mic").onclick=()=>{
     if(sub.listening){try{recog&&recog.stop()}catch(e){}return}
@@ -743,10 +767,10 @@ ${err&&MICERR[err]!==""?`<p class="msg no" style="text-align:center">${esc(MICER
     let got=false;const r=new SR();recog=r;
     r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;r.continuous=false;
     r.onresult=e=>{got=true;const alts=[...e.results[0]].map(a=>a.transcript);let best=null;
-      for(const a of alts){const m=match(en,a);if(!best||m.score>best.score)best=Object.assign(m,{text:a})}
+      for(const a of alts){const m=match(cur,a);if(!best||m.score>best.score)best=Object.assign(m,{text:a})}
       sub.listening=0;sub.err=null;sub.res=best;
-      const c=run.cur||(run.cur={best:null,fail:0,red:[]});if(c.best==null)c.best=best.score;
-      if(best.score>=PASS)step();else{c.fail++;if(!c.heard)c.heard=best.text;best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
+      const c=run.cur||(run.cur={best:null,fail:0,red:[],sc:{}});c.sc=c.sc||{};if(c.sc[n]==null)c.sc[n]=best.score;if(c.best==null)c.best=best.score;
+      if(best.score>=PASS){if(hv&&n<2)toast(n===0?"좋아요! 이번엔 뒷 덩어리":"좋아요! 이제 문장 전체");step()}else{c.fail++;if(!c.heard){c.heard=best.text;c.heardQ=cur}best.marks.forEach(m=>{if(!m[1]&&!c.red.includes(m[0]))c.red.push(m[0])});render()}};
     r.onerror=e=>{sub.listening=0;sub.err=e.error||"x";render()};
     r.onend=()=>{if(sub.listening){sub.listening=0;if(!got&&!sub.err)sub.err="no-speech";render()}};
     try{r.start();sub.listening=1;sub.err=null;sub.res=null;render()}catch(e){sub.err="x";render()}
@@ -810,8 +834,9 @@ ${ph?`<figure class="pic"><img src="photos/${ph}.jpg" alt="우리 가족 사진"
 <div class="prompt"><small>${ph?"사진을 보고, 이 뜻이 되도록 영어 조각을 순서대로 눌러요":"이 뜻이 되도록 영어 조각을 순서대로 눌러요"}</small><b>${esc(ko)}</b></div>
 <div class="slot ${sub.res}" id="slot">${sub.pick.length?sub.pick.map(i=>`<button class="tile" data-back="${i}" ${done?"disabled":""}>${esc(wd[i])}</button>`).join(""):'<span class="ph">여기에 조각이 들어와요</span>'}</div>
 <p class="msg ${sub.res}" style="text-align:center">${done?"딩동댕! 정답이에요.":sub.res==="no"?"순서가 조금 달라요. 조각을 눌러서 빼고 다시 해 봐요.":""}</p>
-<div class="pool">${left.map(i=>`<button class="tile" data-add="${i}">${esc(wd[i])}</button>`).join("")}</div>
-<div class="row">${done?`<button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${pos===list.length-1?"다 했어요":"다음 문장"}</button>`:`<button class="btn" id="hint">힌트 듣기</button><button class="btn" id="clr" ${sub.pick.length?"":"disabled"}>처음부터</button><button class="btn pri" id="chk" ${left.length?"disabled":""}>확인</button>`}</div>
+${sub.hint?`<div class="order"><b>영어 순서</b><span>누가</span>→<span>했다·이다</span>→<span>무엇을</span>→<span>어디·언제</span><small>한국어처럼 '했다'를 맨 뒤에 두지 않아요. 누가 다음에 바로 '했다'!</small></div>`:""}
+<div class="pool">${left.map(i=>`<button class="tile" data-add="${i}">${sub.hint&&!/^(There|Let's)/.test(en)&&i<2?`<i class="tl">${i===0?"① 누가":"② 했다"}</i>`:""}${esc(wd[i])}</button>`).join("")}</div>
+<div class="row">${done?`<button class="btn" id="sp">다시 듣기</button><button class="btn pri" id="nx">${pos===list.length-1?"다 했어요":"다음 문장"}</button>`:`<button class="btn" id="hint">힌트 보기</button><button class="btn" id="clr" ${sub.pick.length?"":"disabled"}>처음부터</button><button class="btn pri" id="chk" ${left.length?"disabled":""}>확인</button>`}</div>
 </div>`;
   app.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{sub.pick.push(+b.dataset.add);sub.res="";render()});
   app.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>{sub.pick=sub.pick.filter(i=>i!==+b.dataset.back);sub.res="";render()});
@@ -820,7 +845,7 @@ ${ph?`<figure class="pic"><img src="photos/${ph}.jpg" alt="우리 가족 사진"
     $("sp").onclick=()=>speak(en);
     $("nx").onclick=()=>{if(pos===list.length-1)return finish("m");pos++;setupMake();render()};
   }else{
-    $("hint").onclick=()=>{if(!run.mk[pos])note({q:ko,a:"(힌트 들음)",c:en});slip();speak(en,true)};
+    $("hint").onclick=()=>{if(!run.mk[pos])note({q:ko,a:"(힌트 봄)",c:en});slip();sub.hint=1;render();speak(en,true)};
     $("clr").onclick=()=>{sub.pick=[];sub.res="";render()};
     $("chk").onclick=()=>{const ok=sub.pick.map(i=>wd[i]).join(" ")===en;if(!ok){if(!run.mk[pos])note({q:ko,a:sub.pick.map(i=>wd[i]).join(" / "),c:en});slip()}sub.res=ok?"ok":"no";render();if(ok)speak(en)};
   }

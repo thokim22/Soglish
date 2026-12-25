@@ -139,16 +139,22 @@ function nextUnlock() {
   return items.length ? `${RANKS[ri + 1].n}이 되면 열려: ${items.join(", ")}` : "";
 }
 
+function sendLabel(n, sent) {
+  if (sendNext > 0) return (sendNext + 1) + "/" + n + " 이어서 보내기";
+  return (sent ? "다시 보내기" : "아빠한테 카톡으로 보내기") + (n > 1 ? " (" + n + "번에 나눠서)" : "");
+}
 function sendCard() {
-  const sent = sentThisWeek(), w = thisWeek();
-  return `<div class="send${sent ? " done" : ""}" id="sendBox"><b>${sent ? "아빠한테 성적표를 보냈어요" : "아빠한테 이번 주 성적표 보내기!"}</b>
-<p>${sent ? mdOf(sent) + "에 보냈어요. " + (w.done ? "이번 주 완주, 정말 수고했어!" : "이번 주도 수고했어!") : "소글리쉬·쓰담·퀴즈퀴즈 한 주 기록을 카카오톡으로 아빠한테 보내요."}</p>
-<button class="btn ${sent ? "sm" : "pri"}" id="bSend">${sent ? "다시 보내기" : "아빠한테 카톡으로 보내기"}</button>
+  const sent = sentThisWeek(), w = thisWeek(), n = sendParts().length, mid = sendNext > 0;
+  return `<div class="send${sent && !mid ? " done" : ""}" id="sendBox"><b>${mid ? "성적표 이어서 보내기" : sent ? "아빠한테 성적표를 보냈어요" : "아빠한테 이번 주 성적표 보내기!"}</b>
+<p>${mid ? sendNext + "/" + n + " 보냈어요. 이어서 " + (sendNext + 1) + "/" + n + "도 보내 줘!" : sent ? mdOf(sent) + "에 보냈어요. " + (w.done ? "이번 주 완주, 정말 수고했어!" : "이번 주도 수고했어!") : "소글리쉬·쓰담·퀴즈퀴즈 한 주 기록을 카카오톡으로 아빠한테 보내요." + (n > 1 ? " 길어서 " + n + "번에 나눠 보내요." : "")}</p>
+<button class="btn ${sent && !mid ? "sm" : "pri"}" id="bSend">${sendLabel(n, sent)}</button>
 <p class="note" id="sendMsg" style="margin:6px 0 0;text-align:center"></p></div>`;
 }
 async function doSend() {
   const r = await sendReport(), m = $("sendMsg");
   if (r === "copied") { render(); const n = $("sendMsg"); if (n) n.textContent = "복사했어요. 카카오톡 아빠 채팅방에 붙여 넣어 보내요."; return; }
+  if (r === "partcopied") { render(); const n = $("sendMsg"); if (n) n.textContent = sendNext + "번째 조각을 복사했어요. 카톡에 붙여 넣어 보낸 뒤, 위 버튼으로 다음 조각도 보내 줘."; return; }
+  if (r === "part") { render(); return; }
   if (r === "shared") { render(); return; }
   if (r === "fail" && m) m.textContent = "보내기가 안 돼요. 아래 '아빠에게 보낼 리포트'에서 복사해 줘.";
 }
@@ -255,8 +261,8 @@ ${mascotSay(rerolled ? "다시 뽑았어! 이번엔 뭐가 나왔을까?" : "짠
 
   if (kind === "rep") return `<h2>주간 리포트</h2>
 <textarea id="rp" readonly>${report()}</textarea>
-<button class="btn pri" style="margin-top:10px" id="shr">아빠한테 카톡으로 보내기</button>
-<button class="btn sm" style="margin-top:8px" id="cp">복사하기</button>
+<button class="btn pri" style="margin-top:10px" id="shr">${sendLabel(sendParts().length, false)}</button>
+${sendParts().length > 1 ? sendParts().map((_, i) => `<button class="btn sm" style="margin-top:8px" data-cp="${i}">${i + 1}/${sendParts().length} 복사하기</button>`).join("") : `<button class="btn sm" style="margin-top:8px" id="cp">복사하기</button>`}
 <p class="note">복사했다면 카카오톡 아빠 채팅방에 붙여 넣어 보내 주세요.</p>
 <button class="btn sm" style="margin-top:8px" id="x">닫기</button>`;
   return "";
@@ -276,8 +282,13 @@ function wire(kind) {
     $("re").onclick = () => { if (rerolled) return; coupon = drawCoupon(coupon.id); rerolled = true; close(); open("coupon"); };
   }
   if (kind === "lucky" && $("paid")) $("paid").onclick = () => { luckyPay(); close(); };
-  if (kind === "rep") $("shr").onclick = async () => { const r = await sendReport(); $("shr").textContent = r === "copied" ? "복사했어요! 카톡에 붙여 넣어요" : r === "shared" ? "보냈어요!" : r === "fail" ? "아래 복사하기를 눌러 줘" : "아빠한테 카톡으로 보내기"; };
-  if (kind === "rep") $("cp").onclick = () => {
+  if (kind === "rep") $("shr").onclick = async () => { const r = await sendReport(), n = sendParts().length; $("shr").textContent = r === "copied" ? "복사했어요! 카톡에 붙여 넣어요" : r === "shared" ? "보냈어요!" : r === "part" || r === "partcopied" ? (r === "partcopied" ? "복사했어요! 붙여 넣고 " : "") + sendLabel(n, false) : r === "fail" ? "아래 복사하기를 눌러 줘" : sendLabel(n, false); };
+  if (kind === "rep") document.querySelectorAll("[data-cp]").forEach(b => b.onclick = () => {
+    const t = sendParts()[+b.dataset.cp];
+    if (navigator.clipboard) navigator.clipboard.writeText(t).catch(() => {});
+    b.textContent = (+b.dataset.cp + 1) + "/" + sendParts().length + " 복사했어요!";
+  });
+  if (kind === "rep" && $("cp")) $("cp").onclick = () => {
     const t = $("rp"); t.select();
     try { document.execCommand("copy"); } catch (e) {}
     if (navigator.clipboard) navigator.clipboard.writeText(t.value).catch(() => {});
