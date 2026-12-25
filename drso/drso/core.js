@@ -460,3 +460,56 @@ async function sendReport() {
   catch (e) { if (e && e.name === "AbortError") return "cancel"; }
   try { await navigator.clipboard.writeText(t); return done() ? "copied" : "partcopied"; } catch (e) { return "fail"; }
 }
+
+// ───── 소담이용 '이번 주 이야기' (금요일 세 개 끝내면 + 주말) ─────
+function storyTime() { const g = new Date().getDay(); return PREVIEW || g === 6 || g === 0 || (g === 5 && dayDone(todayKey())); }
+const EN_KID = { v: "복습", w: "단어 카드", c: "철자", r: "영어 읽기", m: "문장 만들기" };
+function stepAvg(days, id) {
+  const st = readJSON(EN_KEY), v = days.map(d => ((st.done || {})[d] || {}).sc || {}).map(sc => sc[id]).filter(x => typeof x === "number");
+  return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null;
+}
+function enAvgNoSay(days) { const v = ["v", "w", "c", "r", "m"].map(id => stepAvg(days, id)).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }
+function qzClean(days) {          // 퀴즈퀴즈: 한 번에 맞힌 방 비율
+  const Q = readJSON(QZ_KEY), rs = (Q.log || []).filter(l => days.includes(l.d)).flatMap(l => l.rm || []);
+  return rs.length ? Math.round(rs.filter(r => !r.w).length / rs.length * 100) : null;
+}
+function cmpWord(a, b) { if (a == null || b == null) return ""; const d = a - b; return d >= 5 ? "올랐어" : d <= -5 ? "조금 내려갔어" : "비슷해"; }
+function story() {
+  const mon = mondayOf(new Date()), days = weekDays(mon), lm = new Date(mon); lm.setDate(lm.getDate() - 7);
+  const last = weekDays(lm), w = thisWeek(), en = readJSON(EN_KEY), log = en.log || [];
+  const real = days.filter(d => !grace(d) && d <= todayKey()), got = real.filter(d => w.all[days.indexOf(d)]).length;
+  const out = { praise: "", scores: [], hard: [], mission: [], sd: "" };
+  // 가장 많이 오른 단계로 칭찬
+  let best = null;
+  ["m", "r", "c", "v", "w"].forEach(id => { const a = stepAvg(days, id), b = stepAvg(last, id); if (a != null && b != null && a - b >= 10 && (!best || a - b > best.d)) best = { id, a, b, d: a - b }; });
+  const done = got === real.length && real.length ? (real.length >= 5 ? "이번 주도 5일 다 해냈어." : "이번 주 " + real.length + "일 다 해냈어.") : "이번 주 " + got + "일 해냈어.";
+  const jb = t => { const c = t.charCodeAt(t.length - 1) - 0xAC00; return t + (c >= 0 && c < 11172 && c % 28 ? "은" : "는"); };
+  out.praise = done + (best ? " " + jb(EN_KID[best.id]) + " " + best.b + "점에서 " + best.a + "점, 진짜 많이 올랐어!" : "");
+  // 점수와 지난주 비교
+  const ea = enAvgNoSay(days), eb = enAvgNoSay(last);
+  out.scores.push({ n: "소글리쉬", v: ea != null ? ea + "점" : "-", c: eb != null ? "지난주 " + eb + "점, " + cmpWord(ea, eb) : "지난주 기록은 없어" });
+  const qa = qzClean(days), qb = qzClean(last);
+  out.scores.push({ n: "퀴즈퀴즈", v: qa != null ? "한 번에 맞힌 방 " + qa + "%" : w.qz + "일", c: qb != null ? "지난주 " + qb + "%, " + cmpWord(qa, qb) : "다음 주부터 비교할 수 있어" });
+  const sa = sdAvgSec(keyOf(mon)), sb = sdAvgSec(keyOf(lm));
+  out.scores.push({ n: "쓰담", v: w.sd + "일" + (sa ? ", 평균 " + Math.max(1, Math.round(sa / 60)) + "분" : ""), c: sb ? "지난주 평균 " + Math.max(1, Math.round(sb / 60)) + "분" + (sa && sa > sb * 1.2 ? ", 더 길게 썼어" : "") : "" });
+  out.scores.push({ n: "말하기", v: "점수 대신", c: "폰이 잘 알아듣게 크게 또박또박 해 보자" });
+  // 어려웠던 것: 이번 주 제일 낮은 단계 + 자주 틀린 단어
+  const low = ["r", "m", "c", "v"].map(id => ({ id, a: stepAvg(days, id) })).filter(x => x.a != null).sort((x, y) => x.a - y.a)[0];
+  const wl = {}; log.filter(e => days.includes(e.d) && (e.st === "v" || e.st === "c")).forEach(e => (e.a || []).filter(o => !o.r).forEach(o => { const k = e.st === "v" ? o.c : (o.q || "").replace(/_+/, o.c); wl[k] = (wl[k] || 0) + 1; }));
+  const words = Object.entries(wl).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]);
+  if (low && low.a < 80) {
+    if (low.id === "r") { const qw = new Set(); log.filter(e => days.includes(e.d) && e.st === "r").forEach(e => (e.a || []).forEach(o => { const m = (o.q || "").match(/^(Where|What|Why|Who|When|How)/); if (m) qw.add(({ Where: "어디서", What: "무엇을", Why: "왜", Who: "누가", When: "언제", How: "어떻게" })[m[1]]); }));
+      out.hard.push("글 읽고 " + ([...qw].slice(0, 2).map(x => "‘" + x + "’").join("·") || "질문") + " 묻는 문제"); out.mission.push("문제를 끝까지 읽고, 글에서 답을 손가락으로 짚은 다음 고르기"); }
+    else if (low.id === "m") { out.hard.push("영어 문장 순서 (‘했다’를 맨 뒤에 두는 버릇)"); out.mission.push("누가 → 했다 → 무엇을, 순서 기억하기"); }
+    else if (low.id === "c") { out.hard.push("철자 채우기"); out.mission.push("철자 채우기에서 틀린 단어 소리 내어 한 번 더 읽기"); }
+    else { out.hard.push("지난 단어 다시 떠올리기"); out.mission.push("단어 카드 볼 때 예문까지 소리 내어 읽기"); }
+  }
+  if (words.length) { out.hard.push(words.join("·") + " 같은 단어"); out.mission.push("철자 채우기에서 " + words[0] + " 맞히기"); }
+  if (!out.hard.length) out.hard.push("크게 어려운 건 없었어. 지금처럼만!");
+  // 쓰담 한마디: 이번 주 제일 오래 공들인 글
+  const es = (readJSON(SD_KEY).entries || []).filter(e => days.includes(e.d) || e.d === keyOf(new Date(mon.getTime() + 5 * 864e5)));
+  const top = es.slice().sort((a, b) => (b.t || "").length - (a.t || "").length)[0];
+  if (top) out.sd = dayLabel(top.d).split(" ")[0] + "요일에 쓴 ‘" + (SD_TITLE[top.k] || "글") + "’, 네 이야기가 생생하게 들어 있어서 좋았어.";
+  out.mission = out.mission.slice(0, 2); out.hard = out.hard.slice(0, 2);
+  return out;
+}

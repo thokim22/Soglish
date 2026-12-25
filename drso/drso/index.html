@@ -44,6 +44,7 @@ h1{font-family:Jua,sans-serif;font-size:30px;margin:6px 0 2px;text-align:center}
 .sheet h2{font-family:Jua,sans-serif;font-size:24px;margin:0 0 14px;text-align:center}
 .kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:16px}
 .kv b{font-family:Jua,sans-serif;color:var(--coral);font-weight:400}
+.story-btn{margin-top:12px}.story-btn small{display:block;font-size:12px;opacity:.85;font-weight:400}.stb{margin-top:12px;padding:10px 12px;border-radius:14px;background:#f7f4ff}.stb>b{display:block;margin-bottom:4px}.stb p{margin:4px 0;line-height:1.6;font-size:15px}.stb .stc{margin:-4px 0 6px;font-size:13px;color:var(--mut)}.stb.mission{background:#fff6e0}.stsd{margin-top:12px;font-size:15px;line-height:1.6}
 .cplist{margin:6px 0 4px;display:grid;gap:6px}.cpi{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#fff6e9}.cpi .e{font-size:22px}.cpi .t{flex:1;font-size:15px}.cpi small{font-size:12px;color:var(--mut)}
 .rule{font-size:15px;line-height:1.9;margin:14px 0 0;padding-left:4px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
@@ -186,6 +187,7 @@ ${mascotSay(greet())}
   ${canPass() ? `<button class="btn sm" style="margin-top:10px" id="bPass">🛌 오늘은 쉬어갈래 (주 1번)</button>` : (w.passUsed ? `<p class="note" style="text-align:center">이번 주 쉬어가기는 썼어</p>` : "")}
 </div>
 
+${storyTime() ? `<button class="btn pri story-btn" id="bStory">📖 이번 주 이야기 <small>닥터 소가 정리했어</small></button>` : ""}
 ${sendTime() ? sendCard() : ""}
 
 ${couponsOwed() ? `<button class="btn pri" style="margin-top:12px" id="bCoupon">🎟️ 쿠폰 뽑기 (${couponsOwed()}장)</button>` : ""}
@@ -209,6 +211,7 @@ ${luckyPending() ? `<button class="btn pri" style="margin-top:10px" id="bLucky">
   $("bWard").onclick = () => open("ward");
   $("bRep").onclick = () => open("rep");
   if ($("bSend")) $("bSend").onclick = doSend;
+  if ($("bStory")) $("bStory").onclick = () => open("story");
   if ($("bCoupon")) $("bCoupon").onclick = () => { coupon = drawCoupon(); rerolled = false; open("coupon"); };
   if ($("bCert")) $("bCert").onclick = () => location.href = "cert.html";
   if ($("bLucky")) $("bLucky").onclick = () => open("lucky");
@@ -261,6 +264,13 @@ ${mascotSay(rerolled ? "다시 뽑았어! 이번엔 뭐가 나왔을까?" : "짠
 <button class="btn pri" style="margin-top:14px" id="paid">아빠한테 받았어요</button>
 <button class="btn sm" style="margin-top:8px" id="x">나중에</button>`;
 
+  if (kind === "story") { const st = story(); return `<h2>📖 이번 주 이야기</h2>
+${mascotSay(st.praise, 58)}
+<div class="stb"><b>점수</b>${st.scores.map(x => `<div class="kv"><span>${x.n}</span><b>${x.v}</b></div>${x.c ? `<p class="stc">${x.c}</p>` : ""}`).join("")}</div>
+<div class="stb"><b>어려웠던 것</b>${st.hard.map(h => `<p>· ${h}</p>`).join("")}</div>
+<div class="stb mission"><b>🕵️ 다음 주 미션</b>${st.mission.length ? st.mission.map((m, i) => `<p>${i + 1}. ${m}</p>`).join("") : "<p>지금처럼 매일 세 개!</p>"}</div>
+${st.sd ? `<p class="stsd">✏️ ${st.sd}</p>` : ""}
+<button class="btn sm" style="margin-top:10px" id="x">닫기</button>`; }
   if (kind === "rep") return `<h2>주간 리포트</h2>
 <textarea id="rp" readonly>${report()}</textarea>
 <button class="btn pri" style="margin-top:10px" id="shr">${sendLabel(sendParts().length, false)}</button>
