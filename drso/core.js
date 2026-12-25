@@ -359,7 +359,7 @@ function qzSection(w) {
         const q = room ? (room.q || room.lead || "") : "";
         let line = "  - " + kind + " 「" + (r.t || (room && room.title) || "") + "」";
         if (!r.w && !r.h) { L.push(line + ": 한 번에 맞힘"); return; }
-        line += ": " + (r.w ? r.w + "번 틀림" : "안 틀림") + (r.h ? ", 힌트 " + r.h + "단계" + (r.ah ? "(3번 틀려서 자동으로 열림)" : "") : "");
+        line += ": " + (r.w ? r.w + "번 틀림" : "안 틀림") + (r.h ? ", 힌트 " + r.h + "단계" + (r.ah ? "(3번 틀려서 자동으로 열림)" : "") : "") + (r.ex ? ", 해설 봄" : "");
         L.push(line);
         if (r.w && (q || f)) L.push("    " + [q ? "질문: " + cut(q, 60) : "", f ? "처음 답: \"" + cut(f, 90) + "\"" : ""].filter(Boolean).join(" / "));
       });
@@ -367,6 +367,8 @@ function qzSection(w) {
       L.push("  방: " + c.rooms.map((r, i) => (QZ_ROOM[i] || "방") + "(" + cut(r.title, 18) + ")").join(" · "));
     }
   });
+  (Q.revlog || []).filter(x => w.days.includes(x.d)).forEach(x => { const c = qzCase(x.id); L.push(dayLabel(x.d) + " 복수전: 사건 " + x.id + " " + (QZ_ROOM[x.i] || "방") + " 「" + x.t + "」 비슷한 문제 → " + (x.w ? x.w + "번 틀리고 " : "한 번에 ") + "성공" + (x.tip ? " (요령 보고)" : "")); });
+  if ((Q.tips || []).length) L.push("요령 수첩 " + Q.tips.length + "개" + ((Q.tips || []).filter(t => w.days.includes(t.d)).length ? " (이번 주 새로: " + Q.tips.filter(t => w.days.includes(t.d)).map(t => cut(t.t, 24)).join(" / ") + ")" : ""));
   if (!ids.length) L.push("이번 주 해결한 사건 없음");
   else if (!withLog) L.push("※ 방별 틀린 답·힌트 단계는 " + AFTER + "부터 쌓여요. 이 주는 사건·방 종류·힌트를 썼는지만 있어요.");
   return L;
@@ -382,8 +384,11 @@ function sdSection(w) {
     const tp = sdTopic(e, all);
     if (tp) L.push("  글감: " + tp);
     if (e.e) { withE = true; if (e.e.length) L.push("  막힌 곳: " + e.e.join(" / ")); }
+    if (e.fx && e.fx.length) L.push("  고쳐 쓴 낱말: " + e.fx.map(f => f.w + "→" + f.c + (f.self ? "(스스로)" : "(답 보고)")).join(", "));
     L.push("  쓴 글: " + (e.t || "(빈 글)"));
   });
+  const fq = (St.fixes || []).filter(f => f.q && span.includes(f.q.d));
+  if (fq.length) L.push("지난주 고친 낱말 다시: " + fq.map(f => f.c + " " + (f.q.ok ? "맞힘" : "틀림")).join(", "));
   if (!es.length) L.push("이번 주 쓴 글 없음");
   else if (!withE && es.some(e => e.n)) L.push("※ 다시 쓰기 때 어디서 막혔는지는 " + AFTER + "부터 쌓여요.");
   return L;

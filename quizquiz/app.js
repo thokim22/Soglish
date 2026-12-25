@@ -12,7 +12,7 @@ const SYM=["🔺","🔵","⭐","🟩"];
 
 // ───── 저장 ─────
 let S;
-function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.solved=S.solved||{};S.prog=S.prog||{};}
+function load(){try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}S.solved=S.solved||{};S.prog=S.prog||{};S.tips=S.tips||[];S.revlog=S.revlog||[];}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 load();
 
@@ -96,11 +96,98 @@ function goHome(){
  window.scrollTo(0,0);
 }
 
+// ───── 탐정 요령 (틀렸던 방 해설 카드에 한 줄, 파일함 요령 수첩에 쌓임) ─────
+function tipFor(room){
+ const t=(room.q||"")+" "+(room.lead||"");
+ if(room.k==="choice"||room.k==="order"||room.k==="sort"){
+  if(/알 수 없|없는|아닌|틀린/.test(room.q||""))return "질문에 ‘없는·아닌’이 있으면 동그라미! 반대로 묻는 문제야.";
+  if(/가장|제일|딱/.test(room.q||""))return "‘가장·딱’ 같은 말에 손가락을 짚고, 보기를 하나씩 다 비교해 봐.";
+  if(/사실/.test(room.q||""))return "사실은 글에 그대로 쓰여 있는 것만! 내 짐작은 빼고 골라.";
+  if(/거짓말/.test(t))return "한 명씩 ‘이 사람이 거짓말이라면?’ 하고 대어 보면 하나만 맞아떨어져.";
+  if(room.k==="order")return "글에서 ‘먼저·그다음·마지막’ 같은 순서 말을 찾아 표시해.";
+  if(room.k==="sort")return "확인할 수 있으면 사실, 생각이나 느낌이면 의견이야.";
+  return "고르기 전에 글에서 그 답의 근거 문장을 손가락으로 짚어 봐.";
+ }
+ return ({scale:"저울은 여러 개를 한꺼번에! 나눠서 달고, 평평하면 저울에 안 올린 쪽에 있어.",
+  map:"방향은 하나씩 손가락으로 따라가. 위가 북쪽, 오른쪽이 동쪽!",
+  match:"성냥 하나로 바뀌는 짝을 떠올려 봐. 2↔3, 5↔3, 6↔9↔0, 9↔8.",
+  grid:"확실한 단서부터 ❌로 지우고, 남은 칸에 ⭕. 한 칸이 정해지면 줄줄이 풀려.",
+  cipher:"숫자 두 개가 글자 하나. 앞은 가로줄, 뒤는 세로칸!",
+  river:"위험한 짝을 둘만 두지 마. 데려간 걸 다시 데려오는 것도 방법이야.",
+  bridge:"제일 느린 둘은 같이 보내고, 빠른 사람이 손전등을 들고 와.",
+  share:"전체 무게를 먼저 더해서 반으로! 그 무게에 맞춰 담아."})[room.k]||"천천히 한 단계씩 따져 봐.";
+}
+function keepTip(tip,c){if(!tip)return;if(!S.tips.some(x=>x.t===tip)){S.tips.push({t:tip,d:today(),c:c.title});save()}}
+
+// ───── 복수전: 어제까지 틀렸던 방과 같은 종류 문제를 숫자·인물만 바꿔 그날 첫 방에 ─────
+const MATCH_BANK=["2+1=5","3+2=3","1+6=8","5+2=8","4-2=1","3+3=0","2+5=8","5-1=2","1+1=3","4-7=5"];
+function rpick(a,seed){return a[Math.abs(seed)%a.length]}
+function hasB(w){const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0}
+function bridgeBest(ts){const n=ts.length,full=(1<<n)-1,dist={},key=(m,t)=>m+"|"+t,pq=[[0,0,0]];dist[key(0,0)]=0;
+ while(pq.length){pq.sort((a,b)=>a[0]-b[0]);const [d,m,t]=pq.shift();if(m===full)return d;if(d>dist[key(m,t)])continue;
+  const side=[...Array(n).keys()].filter(i=>t===0?!(m>>i&1):(m>>i&1));
+  const groups=t===0?side.flatMap((a,x)=>side.slice(x).map(b=>a===b?[a]:[a,b])):side.map(a=>[a]);
+  for(const g of groups){let nm=m;g.forEach(i=>nm^=1<<i);const nd=d+Math.max(...g.map(i=>ts[i])),k=key(nm,1-t);if(dist[k]==null||nd<dist[k]){dist[k]=nd;pq.push([nd,nm,1-t])}}}
+ return null}
+function variantOf(room,seed){
+ const r=JSON.parse(JSON.stringify(room));r.rev=true;
+ if(r.k==="scale"){const n=rpick([3,5,6,8,9].filter(x=>x!==room.n&&x<=Math.pow(3,room.w)),seed),e=rpick(["🪙","🎁","🍪","📦"].filter(x=>x!==room.e),seed);
+  r.n=n;r.e=e;r.lead=`똑같아 보이는 ${e} ${n}개 중에 딱 1개만 조금 가벼워.`;r.q=`저울을 ${r.w}번만 써서 가벼운 하나를 찾아봐.`;}
+ else if(r.k==="match"){r.eq=rpick(MATCH_BANK.filter(x=>x!==room.eq),seed);r.lead="이번엔 다른 식이야.";}
+ else if(r.k==="bridge"){const sets=[[1,2,5,8],[1,3,6,8],[1,2,6,9],[2,3,5,8]].filter(x=>x.join()!==room.ppl.map(p=>p.t).join()),ts=rpick(sets,seed);
+  r.ppl=r.ppl.map((p,i)=>Object.assign({},p,{t:ts[i]}));r.limit=bridgeBest(ts);r.q=`${r.limit}분 안에 네 사람을 모두 계단으로 보내 봐.`;}
+ else if(r.k==="map"&&room.steps){const D={E:[1,0,"동"],W:[-1,0,"서"],N:[0,1,"북"],S:[0,-1,"남"]};let x=0,y=0,mv=[],s2=seed;
+  for(let k=0;k<3;k++){const opts=Object.keys(D).filter(d=>{const nx=x+D[d][0],ny=y+D[d][1];return nx>=0&&ny>=0&&nx<r.w&&ny<r.h&&!(mv.length&&(mv[mv.length-1][0]===d||mv[mv.length-1][0]===({E:"W",W:"E",N:"S",S:"N"})[d]))});
+   const d=opts[(s2=(s2*7+3)%97)%opts.length];const max=d==="E"||d==="W"?(d==="E"?r.w-1-x:x):(d==="N"?r.h-1-y:y);const n=1+(s2%Math.max(1,Math.min(3,max)));x+=D[d][0]*n;y+=D[d][1]*n;mv.push([d,n])}
+  r.ans=[x,y];r.steps=mv.map(m=>`${D[m[0]][2]}쪽으로 ${m[1]}칸`).join(" → ");const cells={"0,0":"🧁"};cells[x+","+y]="📦";
+  [[r.w-1,r.h-1],[2,1],[1,2],[3,3],[0,r.h-1]].forEach(([a,b])=>{const k=a+","+b;if(!cells[k]&&(a!==x||b!==y))cells[k]=rpick(["📦","🌳","🗑️","🌷"],a*5+b)});r.cells=cells;r.lead="이번엔 다른 길이야. 🧁에서 출발해.";}
+ else if(r.k==="grid"){const perm=shuffle(r.rows.map((_,i)=>i),seed+3);if(perm.every((v,i)=>v===i))perm.reverse();
+  const names=r.rows.slice(),nn=perm.map(i=>names[i]);   // 사람 이름 바꾸기: 원래 i번 자리 사람 → nn[i]
+  r.clues=r.clues.map(c=>{let o=c;names.forEach((n,i)=>{o=o.split(n).join("\u0000"+i+"\u0000")});
+   return o.replace(/\u0000(\d+)\u0000(이(?=[는가랑도를의에나다]))?([은는이가을를와과나다랑](?![가-힣]*다))?/g,(_,i,af,pt)=>{const nm=nn[+i],b=hasB(nm);let out=nm;
+    if(af&&b)out+="이";const vb=b&&!af;   // 이름 뒤 '이'(소담이)는 받침 있는 이름에만
+    if(pt)out+=({"은":vb?"은":"는","는":vb?"은":"는","이":vb?"이":"가","가":vb?"이":"가","을":vb?"을":"를","를":vb?"을":"를","와":vb?"과":"와","과":vb?"과":"와","나":vb?"이나":"나","다":vb?"이다":"다","랑":vb?"이랑":"랑"})[pt];
+    return out})});
+  r.rows=nn;r.lead=(r.lead||"")+" (이번엔 사람이 바뀌었어!)";}
+ else if(r.k==="choice"){const idx=shuffle(r.opts.map((_,i)=>i),seed+1);r.opts=idx.map(i=>room.opts[i]);r.a=idx.indexOf(room.a);}
+ return r;
+}
+function revCandidate(){
+ const used=new Set(S.revlog.map(x=>x.id+"-"+x.i)),logs=(S.log||[]).filter(l=>l.d<today());
+ for(const l of logs.slice().reverse()){const rs=(l.rm||[]).filter(r=>r.w>0&&!used.has(l.id+"-"+r.i));if(rs.length){const r=rs.sort((a,b)=>b.w-a.w||(a.i===1?-1:1))[0];return {id:l.id,i:r.i,k:r.k,t:r.t,w0:r.w,from:l.d}}}
+ return null;
+}
+function needRevenge(){
+ if(S.rev&&S.rev.d===today())return S.rev.ok?null:S.rev;
+ const c=revCandidate();if(!c)return null;const src=caseById(c.id);if(!src||!src.rooms[c.i])return null;
+ S.rev=Object.assign({d:today(),w:0,ok:false,room:variantOf(src.rooms[c.i],c.id*31+c.i*7+now().getDate())},c);save();return S.rev;
+}
+function goRevenge(nextCase){
+ const rv=S.rev,room=rv.room,src=caseById(rv.id);let shown=false;
+ root().innerHTML=top("복수전",true)+`<main class="wrap">
+ <p class="small mut" style="margin:14px 0 0">🔥 복수전 · 사건 ${rv.id} ‘${esc(src.title)}’에서 막혔던 ${esc(rv.t)}</p>
+ ${bubble(5,"지난번에 막혔던 문제랑 비슷한 문제야. 이걸 맞히면 오늘 사건이 열려!")}
+ <h2 style="font-size:24px;margin:8px 0 4px">${esc(room.title)} · 다시 도전</h2>
+ ${room.lead?`<p class="lead">${esc(room.lead)}</p>`:""}
+ ${room.k==="choice"||room.k==="order"||room.k==="sort"?docHtml(room.doc):""}
+ <div id="pz"></div><div id="fb"></div>
+ <div class="toolbar"><button class="btn hintbtn" data-act="tip">🕵️ 탐정 요령 보기</button></div><div id="hints"></div></main>`;
+ wire();
+ root().querySelector('[data-act="tip"]').onclick=()=>{shown=true;$("hints").innerHTML=`<div class="hintbox">${bubble(3,"<b>탐정 요령</b><br>"+esc(tipFor(room)))}</div>`};
+ ENG[room.k]($("pz"),room,{ok:()=>{rv.ok=true;S.revlog.push({d:today(),id:rv.id,i:rv.i,k:rv.k,t:rv.t,w:rv.w,tip:shown?1:0});save();
+   openOv(`<div class="big"><img src="${IMG(2)}" alt=""><div><h2>복수 성공!</h2></div></div><p>${rv.w?`${rv.w}번 틀렸지만 끝까지 해냈어.`:"이번엔 한 번에 맞혔어!"} 지난번엔 막혔던 문제를 이제 풀 수 있게 됐어.</p><button class="btn gold wide" style="margin-top:14px" data-act="next">오늘 사건으로 🔎</button>`);
+   $("ov").querySelector('[data-act="next"]').onclick=()=>{closeOv();goCase(nextCase)}},
+  no:(m)=>{rv.w++;save();$("fb").innerHTML=bubble(5,esc(m||OOPS[oopsI++%OOPS.length]));const pz=$("pz");pz.classList.remove("shake");void pz.offsetWidth;pz.classList.add("shake");
+   if(rv.w>=3&&!shown){shown=true;$("hints").innerHTML=`<div class="hintbox">${bubble(3,"<b>탐정 요령</b><br>"+esc(tipFor(room)))}</div>`}}});
+ window.scrollTo(0,0);
+}
+
 // ───── 사건 시작 ─────
 let cur=null; // {c, r, replay, hint, wrong, lvl}
 function goCase(id,replay){
  const c=caseById(id);
  if(!replay&&!isSolved(id)&&openState(id)!=="open")return goHome();
+ if(!replay&&!isSolved(id)&&!S.prog[id]&&!PREVIEW&&needRevenge())return goRevenge(id);
  if(replay||isSolved(id)){cur={c,r:0,replay:true,hint:false};}
  else{const p=S.prog[id];if(!p){S.prog[id]={r:0,hint:false,start:today()};save()}cur={c,r:S.prog[id].r,replay:false,hint:S.prog[id].hint};}
  if(cur.r>=c.rooms.length)return goLock();
@@ -164,10 +251,11 @@ function roomNo(msg,ans){
 function roomOk(){
  const c=cur.c,ri=cur.r,room=c.rooms[ri];
  cur.r=ri+1;
- if(!cur.replay){const p=S.prog[c.id];p.rm=p.rm||[];p.rm.push({i:ri,k:room.k,t:room.title,w:cur.wrong,f:cur.first,h:cur.lvl,ah:cur.autoHint?1:0,v:2});p.r=cur.r;save()}
+ if(!cur.replay){const p=S.prog[c.id];p.rm=p.rm||[];p.rm.push({i:ri,k:room.k,t:room.title,w:cur.wrong,f:cur.first,h:cur.lvl,ah:cur.autoHint?1:0,ex:cur.wrong>0?1:0,v:2});p.r=cur.r;save()}
  const last=cur.r>=c.rooms.length;
- openOv(`<div class="big"><img src="${IMG(2)}" alt=""><div><h2>${PRAISE[praiseI++%PRAISE.length]}</h2></div></div>
- <p>${esc(room.why)}</p>
+ const missed=cur.wrong>0,tip=missed?tipFor(room):"";if(missed&&!cur.replay)keepTip(tip,c);
+ openOv(`<div class="big"><img src="${IMG(2)}" alt=""><div><h2>${missed?"왜 이게 답이야?":PRAISE[praiseI++%PRAISE.length]}</h2></div></div>
+ <p>${esc(room.why)}</p>${missed?`<div class="tipcard"><b>🕵️ 탐정 요령</b><p>${esc(tip)}</p><small>요령 수첩(🗂️ 파일함)에 넣어 뒀어.</small></div>`:""}
  <div class="center"><div class="keypiece">${SYM[ri]} = ${digitOf(c,ri)}</div><p class="small mut" style="margin:0">자물쇠 조각을 얻었어! (${SYM[ri]} 모양에 ${digitOf(c,ri)})</p></div>
  <button class="btn gold wide" style="margin-top:14px" data-act="next">${last?"자물쇠 열러 가기 🔒":"다음 방으로"}</button>`);
  $("ov").querySelector('[data-act="next"]').onclick=()=>{closeOv();last?goLock():goRoom()};
@@ -232,7 +320,8 @@ function goFiles(){
   return `<div class="card"><h3>${ch.emoji} ${ch.n}장 ${esc(ch.title)}</h3><div class="fgrid">${cs.map(c=>{const s=S.solved[c.id];return `<button class="${s?"done":""}" data-id="${c.id}" ${s?"":"disabled"}>${c.id}<i>${s?(s.clean?"✨":"📁"):(c.boss?"👑":"🔒")}</i></button>`}).join("")}</div>
   <p class="small ${all?"":"mut"}" style="margin:10px 0 0">${all?`🏅 ${esc(ch.badge)} 획득!`:`${esc(ch.badge)}: 보스 사건을 풀면 받아`}</p></div>`}).join("");
  const clean=Object.values(S.solved).filter(s=>s.clean).length;
- root().innerHTML=top("사건 파일함",true)+`<main class="wrap"><p class="mut" style="margin-top:14px">해결한 사건 ${Object.keys(S.solved).length}개 · 반짝이 도장 ✨ ${clean}개</p>${html}</main>`;
+ const tips=S.tips.length?`<div class="card"><h3>📒 탐정 요령 수첩</h3>${S.tips.slice().reverse().map(x=>`<div class="tipcard" style="margin:8px 0 0"><p style="margin:0">${esc(x.t)}</p><small>${esc(x.c)}에서 배움 · ${prettyDate(x.d).slice(6)}</small></div>`).join("")}</div>`:`<div class="card"><h3>📒 탐정 요령 수첩</h3><p class="small mut" style="margin:0">틀렸던 방을 풀면 요령이 하나씩 여기에 쌓여.</p></div>`;
+ root().innerHTML=top("사건 파일함",true)+`<main class="wrap"><p class="mut" style="margin-top:14px">해결한 사건 ${Object.keys(S.solved).length}개 · 반짝이 도장 ✨ ${clean}개 · 요령 ${S.tips.length}개</p>${tips}${html}</main>`;
  wire();
  root().querySelectorAll(".fgrid button.done").forEach(b=>b.onclick=()=>showFile(+b.dataset.id,false));
  window.scrollTo(0,0);

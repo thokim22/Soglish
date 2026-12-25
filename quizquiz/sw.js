@@ -1,4 +1,4 @@
-const C = "quizquiz-v3";
+const C = "quizquiz-v4";
 const FILES = ["./", "./index.html", "./app.js", "./cases.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
   "./img/c1.webp", "./img/c2.webp", "./img/c3.webp", "./img/c4.webp", "./img/c5.webp", "./img/c6.webp"];
 self.addEventListener("install", e => {

@@ -24,6 +24,8 @@ img.ph{width:100%;border-radius:16px;margin:10px 0 4px;display:block}
 .quote{background:#fff2f6;border-left:4px solid var(--coral);border-radius:0 12px 12px 0;padding:10px 12px;font-size:15px;line-height:1.8;margin:10px 0 0}
 textarea{width:100%;height:150px;border:2px solid var(--line);border-radius:16px;padding:12px;font-family:"Noto Sans KR",sans-serif;font-size:16px;line-height:1.8;margin-top:12px;background:var(--card);color:var(--ink)}
 .cnt{text-align:right;font-size:13px;color:var(--mut);margin-top:4px}
+.fixbox input{width:100%;box-sizing:border-box;font-size:20px;padding:10px 12px;border-radius:12px;border:2px solid #c9b8f0;margin:8px 0}.fixbox .fw{color:var(--coral);font-size:18px}
+.fqw{font-size:32px;text-align:center;margin:12px 0;font-weight:700}.fqw .bl{display:inline-block;min-width:1.2em;border-bottom:4px solid var(--coral);color:var(--coral)}.fqo{display:flex;gap:10px}.fqo .btn{flex:1;font-size:22px}
 .conds{margin-top:12px;padding:10px 12px;border-radius:12px;background:#f6f4ff}
 .conds p{margin:0 0 6px;font-size:14px;color:var(--mut)}
 .conds label{display:flex;align-items:center;gap:10px;font-size:16px;padding:6px 0}
@@ -59,7 +61,7 @@ const todayKey = () => keyOf(new Date());
 const $ = id => document.getElementById(id);
 
 let S = { entries: [] };
-function load() { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; } S.entries = S.entries || []; }
+function load() { try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; } S.entries = S.entries || []; S.fixes = S.fixes || []; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
 // ───── 글감 ─────
@@ -236,7 +238,92 @@ function check(m, t) {
   return null;
 }
 
-let cur = null, t0 = 0, tries = 0, relaxed = false, errs = [];
+let cur = null, t0 = 0, tries = 0, relaxed = false, errs = [], fixDone = false, fixRes = [], origText = "";
+
+// ───── 고쳐 쓰기: 미리 정한 흔한 실수만 짚어서, 하루 2개까지 소담이가 직접 고친다 (글 내용은 그대로) ─────
+const TYPO = [
+  [/기달/, "기다", "ㄹ이 하나 더 들어갔어. 소리 나는 대로 쓰면 틀리기 쉬워!"],
+  [/몰르/, "모르", "ㄹ이 하나 더 들어갔어."],
+  [/돼(니까|는|면|고|지만|어도)/, "되$1", "‘되어’로 바꿔서 말이 되면 ‘돼’, 아니면 ‘되’야."],
+  [/되(요|서|어서)/, "돼$1", "‘되어’로 바꿔서 말이 되면 ‘돼’야. 되어요 → 돼요"],
+  [/됬/, "됐", "‘되었’을 줄이면 ‘됐’이야."],
+  [/웬지/, "왠지", "‘왜인지’를 줄이면 ‘왠지’."],
+  [/왠만/, "웬만", "‘웬만하다’는 ‘웬’이야."],
+  [/(할|갈|줄|볼|올|먹을|쓸|놀|해줄|도와줄)께/, "$1게", "‘-ㄹ게’는 ‘께’가 아니라 ‘게’야."],
+  [/어떻해/, "어떡해", "‘어떻게 해’를 줄이면 ‘어떡해’."],
+  [/금새/, "금세", "‘금시에’를 줄인 말이라 ‘금세’."],
+  [/몇일/, "며칠", "‘며칠’이 맞는 말이야."],
+  [/오랫만/, "오랜만", "‘오래간만’을 줄이면 ‘오랜만’."],
+  [/희안/, "희한", "‘희한하다’가 맞아."],
+  [/역활/, "역할", "‘역할’이 맞아."],
+  [/일부로/, "일부러", "‘일부러’가 맞아."],
+  [/할려고/, "하려고", "‘하려고’가 맞아. ㄹ이 들어가면 안 돼."],
+  [/갈려고/, "가려고", "‘가려고’가 맞아."],
+  [/볼려고/, "보려고", "‘보려고’가 맞아."],
+  [/줄려고/, "주려고", "‘주려고’가 맞아."],
+  [/(깨끗|곰곰|틈틈|일일)히/, "$1이", "이 말은 ‘-히’가 아니라 ‘-이’로 끝나."],
+  [/어의없/, "어이없", "‘어이없다’가 맞아."],
+  [/설겆이/, "설거지", "‘설거지’가 맞아."]
+];
+function findTypos(text) {
+  const out = [], seen = new Set();
+  text.split(/\s+/).forEach(raw => {
+    const w = raw.replace(/^[^가-힣A-Za-z0-9]+|[^가-힣A-Za-z0-9]+$/g, "");
+    if (!w || seen.has(w) || out.length >= 2) return;
+    let c = w, tip = "";
+    TYPO.forEach(([re, to, t]) => { if (to != null && re.test(c)) { c = c.replace(re, to); if (!tip) tip = t; } });
+    if (c !== w) { seen.add(w); out.push({ w, c, tip }); }
+  });
+  return out;
+}
+function startFix(list, ta, done) {
+  let k = 0, n = 0;
+  const step = () => {
+    if (k >= list.length) return done();
+    const it = list[k];
+    $("msg").innerHTML = `<div class="box fixbox">${mas("✏️")}<b>잘 썼어! 딱 ${list.length}개만 고쳐 볼까? (${k + 1}/${list.length})</b>
+<p class="rule">이 낱말을 바르게 고쳐 써 줘: <b class="fw">${it.w}</b></p>
+${n >= 1 ? `<p class="rule">힌트: ${it.tip}</p>` : ""}${n >= 2 ? `<p class="rule">정답: <b>${it.c}</b> · 똑같이 써 볼까?</p>` : ""}
+<input id="fx" autocomplete="off" placeholder="여기에 고쳐 써 줘"><button class="btn pri" id="fxok">고쳤어!</button></div>`;
+    $("ok").style.display = "none";
+    const inp = $("fx"); inp.focus && inp.focus();
+    $("fxok").onclick = () => {
+      if (inp.value.trim() === it.c) {
+        fixRes.push({ w: it.w, c: it.c, n: n + 1, self: n < 2 ? 1 : 0 });
+        S.fixes.push({ w: it.w, c: it.c, d: todayKey() }); save();
+        ta.value = ta.value.split(it.w).join(it.c);
+        k++; n = 0; step();
+      } else { n++; step(); }
+    };
+  };
+  step();
+}
+// 지난주 이전에 고친 낱말 → 빈칸 문제로 한 번 더 (하루 3개까지)
+function monKey(k) { const d = new Date(k.replace(/-/g, "/")), g = d.getDay(); d.setDate(d.getDate() - (g === 0 ? 6 : g - 1)); return keyOf(d); }
+function fixDue() { const mk = monKey(todayKey()); return S.fixes.filter(f => !f.q && monKey(f.d) < mk).slice(0, 3); }
+function blankOf(f) {
+  let a = 0; while (a < f.w.length && a < f.c.length && f.w[a] === f.c[a]) a++;
+  let b = 0; while (b < f.w.length - a && b < f.c.length - a && f.w[f.w.length - 1 - b] === f.c[f.c.length - 1 - b]) b++;
+  return { pre: f.c.slice(0, a), post: f.c.slice(f.c.length - b), right: f.c.slice(a, f.c.length - b), wrong: f.w.slice(a, f.w.length - b) };
+}
+function fixQuiz(list) {
+  let k = 0;
+  const step = () => {
+    if (k >= list.length) { cur.reviewed = true; return render(); }
+    const f = list[k], bl = blankOf(f), opts = [bl.right, bl.wrong].sort(() => Math.random() - .5);
+    $("app").innerHTML = `<h1>쓰담</h1><p class="sub">지난주에 고친 낱말, 기억나?</p>
+<div class="box">${mas("🔁")}<p class="rule">빈칸에 들어갈 글자를 골라 줘 (${k + 1}/${list.length})</p>
+<div class="fqw">${bl.pre}<span class="bl">?</span>${bl.post}</div>
+<div class="fqo">${opts.map(o => `<button class="btn" data-o="${o}">${o || "(없음)"}</button>`).join("")}</div><div id="fqm"></div></div>`;
+    document.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
+      const ok = b.dataset.o === bl.right; f.q = { d: todayKey(), ok: ok ? 1 : 0 }; save();
+      $("fqm").innerHTML = `<div class="msg ${ok ? "yes" : "no"}">${ok ? "맞아! " : "아쉬워. "}맞는 말: <b>${f.c}</b></div><button class="btn pri" id="fqn">${k + 1 < list.length ? "다음" : "이제 글 쓰러 가자"}</button>`;
+      document.querySelectorAll("[data-o]").forEach(x => x.disabled = true);
+      $("fqn").onclick = () => { k++; step(); };
+    });
+  };
+  step();
+}
 
 function render() {
   const m = cur.m, todayDone = S.entries.some(e => e.d === todayKey());
@@ -264,6 +351,7 @@ function render() {
     $("home").onclick = () => location.href = "./";
     return;
   }
+  if (!cur.reviewed && !PREVIEW && fixDue().length) return fixQuiz(fixDue());
   $("app").innerHTML = `<h1>쓰담</h1><p class="sub">오늘은 ${TITLE[m.k]}</p>
 ${PREVIEW ? `<div class="box" style="border-color:#c9b36a;background:#fdf8e8"><b>미리보기 모드</b><p class="rule">여기서 쓴 글은 소담이 기록과 따로 저장돼요.</p></div>` : ""}
 <div class="box"><span class="tag">${TITLE[m.k]}</span>${prompt(m)}</div>
@@ -275,7 +363,7 @@ ${CONDS[m.k] ? `<div class="conds" id="conds"><p>글에 넣었으면 체크! 다
 <button class="btn pri" id="ok"${CONDS[m.k] ? " disabled" : ""}>다 썼어!</button>
 <button class="btn" id="list">📖 내 글 모음</button>
 <button class="btn" id="home">닥터 소로 돌아가기</button>`;
-  t0 = Date.now(); tries = 0; relaxed = false; errs = [];
+  t0 = Date.now(); tries = 0; relaxed = false; errs = []; fixDone = false; fixRes = [];
   const t = $("t");
   const dot = () => { const d = dotNote(t.value); $("dot").textContent = d.t; $("dot").className = "dot" + (d.warn ? " warn" : ""); };
   t.oninput = () => { $("c").textContent = t.value.replace(/\s/g, "").length + "자"; dot(); };
@@ -295,7 +383,8 @@ ${CONDS[m.k] ? `<div class="conds" id="conds"><p>글에 넣었으면 체크! 다
         else { $("msg").innerHTML = hintBox(`${err}<br><b>기준을 조금 낮췄어.</b> 한 번만 더 해 보자!`); return; }
       } else { $("msg").innerHTML = hintBox(err); return; }
     } else { $("msg").innerHTML = ""; }
-    S.entries.push({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries, q: topicOf(m), e: errs.slice() });
+    if (!fixDone) { const ts = findTypos(t.value); if (ts.length) { const t1 = t.value; return startFix(ts, t, () => { fixDone = true; origText = t1; $("ok").style.display = ""; $("ok").click(); }); } fixDone = true; }
+    S.entries.push(Object.assign({ d: todayKey(), k: m.k, p: m.photo || "", t: t.value.trim(), b: cur.base ? cur.base.d : "", s: Math.round((Date.now() - t0) / 1000), n: tries, q: topicOf(m), e: errs.slice() }, fixRes.length ? { fx: fixRes.slice(), o: origText.trim() } : {}));
     save();
     $("app").innerHTML = `<h1>쓰담</h1>
 <div class="box done">${mas("🎉")}<div class="t">잘 썼어!</div>
